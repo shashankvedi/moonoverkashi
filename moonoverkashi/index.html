@@ -1,0 +1,3676 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description"
+        content="Moon Over Kashi is a rooftop and riverview dining experience at Chausatti Ghat, Varanasi, serving global flavors under the stars.">
+    <meta name="theme-color" content="#02050A">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Moon Over Kashi | Rooftop Dining in Varanasi">
+    <meta property="og:description"
+        content="Rooftop and riverview dining above the timeless ghats of Kashi. Reserve your table under the stars.">
+    <meta property="og:image" content="ghat.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Moon Over Kashi | Rooftop Dining in Varanasi</title>
+    <link rel="icon" href="logo.jpeg" type="image/jpeg">
+    <link rel="apple-touch-icon" href="logo.jpeg">
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@300;400;500;700&family=Montserrat:wght@100;200;300;400&display=swap"
+        rel="stylesheet">
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Restaurant",
+            "name": "Moon Over Kashi",
+            "description": "Rooftop and riverview dining at Chausatti Ghat, Varanasi.",
+            "image": "ghat.png",
+            "telephone": "+919278125591",
+            "servesCuisine": ["Global", "Cafe", "Breakfast"],
+            "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "Chausatti Ghat, D22/10, Near Chausatti Temple, Pandey Ghat",
+                "addressLocality": "Varanasi",
+                "addressRegion": "Uttar Pradesh",
+                "postalCode": "221001",
+                "addressCountry": "IN"
+            },
+            "url": "./"
+        }
+    </script>
+
+    <style>
+        :root {
+            --gold: #E8A838;
+            --silver: #E0E6ED;
+            --ink: #02050A;
+            --glass: rgba(2, 5, 10, 0.72);
+            --line: rgba(232, 168, 56, 0.28);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            /* The body itself scrolls natively to provide the scrollbar */
+            height: 1000vh;
+            background-color: #02050A;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: geometricPrecision;
+            touch-action: pan-y;
+            scroll-behavior: auto;
+        }
+
+        html,
+        body {
+            scrollbar-width: none;
+        }
+
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* 3D Canvas Background */
+        #webgl-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* 2D Celestial Canvas — behind 3D oval, above dark bg */
+        #celestial-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            will-change: contents;
+        }
+
+        /* Glowing Atmosphere Overlay */
+        .atmosphere {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(232, 168, 56, 0.05) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 3;
+            mix-blend-mode: screen;
+        }
+
+        /* Custom Magnetic Cursor */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            background: var(--gold);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1), height 0.3s cubic-bezier(0.25, 1, 0.5, 1), background 0.3s, border 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        #cursor.hover {
+            width: 60px;
+            height: 60px;
+            background: transparent;
+            border: 1px solid var(--gold);
+            backdrop-filter: blur(2px);
+        }
+
+        /* Fixed UI Container */
+        .fixed-ui {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 4;
+            pointer-events: none;
+            /* Let clicks pass down, selectively enable on children */
+        }
+
+        /* Hero Brand */
+        .hero-brand {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            pointer-events: none;
+            will-change: transform, opacity;
+            z-index: 8;
+        }
+
+        .hero-logo {
+            width: clamp(100px, 15vw, 160px);
+            height: clamp(100px, 15vw, 160px);
+            border-radius: 50%;
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 40px rgba(232, 168, 56, 0.4);
+            margin-bottom: 1.5rem;
+            object-fit: cover;
+            animation: emerge-logo 2.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            will-change: transform, opacity;
+        }
+
+        .hero-brand .hero-title {
+            position: static;
+            transform: none;
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2.4rem, 6.2vw, 5rem);
+            color: #ffffff;
+            white-space: nowrap;
+            letter-spacing: 0.08em;
+            line-height: 1.08;
+            text-shadow: 0 0 40px rgba(232, 168, 56, 0.4);
+            animation: emerge 2.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            will-change: transform, opacity, letter-spacing;
+        }
+
+        .hero-title-line {
+            display: inline;
+        }
+
+        .hero-kicker {
+            margin-top: 1rem;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: clamp(0.72rem, 1.6vw, 0.95rem);
+            font-weight: 300;
+            letter-spacing: 0.32em;
+            line-height: 1.7;
+            text-align: center;
+            text-transform: uppercase;
+            text-shadow: 0 0 24px rgba(232, 168, 56, 0.35);
+            animation: emerge-soft 2.7s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        @keyframes emerge {
+            0% {
+                opacity: 0;
+                letter-spacing: -0.05em;
+                transform: scale(0.9);
+                filter: blur(8px);
+            }
+
+            40% {
+                opacity: 0.3;
+                filter: blur(3px);
+            }
+
+            100% {
+                opacity: 1;
+                letter-spacing: 0.08em;
+                transform: scale(1);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes emerge-logo {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) rotate(-30deg);
+                filter: drop-shadow(0 0 0px rgba(232, 168, 56, 0));
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+                filter: drop-shadow(0 0 40px rgba(232, 168, 56, 0.4));
+            }
+        }
+
+        /* Scroll Prompt */
+        .scroll-prompt {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            color: var(--gold);
+            font-size: 0.7rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            transition: opacity 0.5s;
+        }
+
+        .scroll-prompt .line {
+            width: 1px;
+            height: 50px;
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            animation: stretch 2s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+        }
+
+        @keyframes stretch {
+            0% {
+                transform: scaleY(0);
+                transform-origin: top;
+            }
+
+            50% {
+                transform: scaleY(1);
+                transform-origin: top;
+            }
+
+            50.1% {
+                transform: scaleY(1);
+                transform-origin: bottom;
+            }
+
+            100% {
+                transform: scaleY(0);
+                transform-origin: bottom;
+            }
+        }
+
+        /* Story Sections */
+        .story-section {
+            position: absolute;
+            width: min(550px, 90vw);
+            pointer-events: auto;
+            color: var(--silver);
+            opacity: 0;
+            transform-origin: center;
+            will-change: transform, opacity;
+        }
+
+        #sec-0 {
+            top: 25%;
+            left: 10%;
+        }
+
+        #sec-1 {
+            top: 20%;
+            right: 10%;
+            text-align: right;
+        }
+
+        #sec-2 {
+            top: 25%;
+            left: 10%;
+        }
+
+        #sec-3 {
+            top: 22%;
+            right: 10%;
+            text-align: right;
+        }
+
+        #sec-4 {
+            top: 25%;
+            left: 10%;
+        }
+
+        #sec-5 {
+            top: 18%;
+            right: 10%;
+            text-align: right;
+        }
+
+        #sec-6 {
+            top: 25%;
+            left: 10%;
+        }
+
+        #sec-7 {
+            top: 8%;
+            right: 8%;
+            width: min(650px, 90vw);
+            text-align: left;
+        }
+
+        .story-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 3.5vw, 2.5rem);
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            text-shadow: 0 0 20px rgba(232, 168, 56, 0.3);
+            line-height: 1.3;
+        }
+
+        .story-text {
+            font-size: clamp(1rem, 1.2vw, 1.2rem);
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.9;
+            font-weight: 300;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.05em;
+        }
+
+        .story-highlight {
+            color: #fff;
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            font-family: 'Cinzel', serif;
+        }
+
+        .story-block {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(224, 230, 237, 0.1);
+            cursor: none;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.4s;
+        }
+
+        .story-block::before,
+        .menu-explorer::before,
+        .reserve-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: linear-gradient(125deg, transparent 0%, rgba(255, 255, 255, 0.08) 42%, transparent 58%);
+            opacity: 0;
+            transform: translateX(-40%);
+        }
+
+        .story-section.is-active .story-block::before,
+        .story-section.is-active .menu-explorer::before,
+        .reserve-section.is-active .reserve-card::before {
+            animation: panel-sheen 0.9s cubic-bezier(0.25, 1, 0.5, 1) both;
+        }
+
+        @keyframes panel-sheen {
+            0% {
+                opacity: 0;
+                transform: translateX(-55%);
+            }
+
+            25% {
+                opacity: 0.55;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateX(55%);
+            }
+        }
+
+        .story-block:hover {
+            transform: translateX(15px);
+            border-bottom-color: var(--gold);
+        }
+
+        #sec-1 .story-block:hover,
+        #sec-3 .story-block:hover,
+        #sec-5 .story-block:hover {
+            transform: translateX(-15px);
+        }
+
+        /* Celestial Menu Explorer Styling */
+        .menu-explorer {
+            background: rgba(2, 5, 10, 0.85);
+            border: 1px solid rgba(232, 168, 56, 0.2);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(232, 168, 56, 0.05);
+            height: 65vh;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.4s;
+        }
+
+        .menu-explorer:hover {
+            border-color: rgba(232, 168, 56, 0.5);
+        }
+
+        /* Tab Navigation */
+        .menu-tabs {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            scrollbar-width: none;
+            /* Hide for Firefox */
+        }
+
+        .menu-tabs::-webkit-scrollbar {
+            display: none;
+            /* Hide for Chrome/Safari */
+        }
+
+        .menu-tab {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid rgba(232, 168, 56, 0.3);
+            border-radius: 30px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.6);
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .menu-tab.active {
+            background: var(--gold);
+            color: #02050A;
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(232, 168, 56, 0.3);
+        }
+
+        /* Menu Content Area */
+        .menu-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+            position: relative;
+            z-index: 1;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .menu-content.fade-out {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .menu-content.fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Scrollbars */
+        .menu-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .menu-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 10px;
+        }
+
+        .menu-content::-webkit-scrollbar-thumb {
+            background: rgba(232, 168, 56, 0.3);
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+
+        .menu-content::-webkit-scrollbar-thumb:hover {
+            background: var(--gold);
+        }
+
+        /* Category Section inside Tabs */
+        .menu-category-title {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1.05rem;
+            letter-spacing: 0.15em;
+            margin: 1.5rem 0 1rem 0;
+            border-bottom: 1px solid rgba(232, 168, 56, 0.15);
+            padding-bottom: 0.4rem;
+            text-transform: uppercase;
+        }
+
+        .menu-category-title:first-child {
+            margin-top: 0;
+        }
+
+        /* Single Menu Item styling */
+        .menu-item {
+            margin-bottom: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .menu-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+        }
+
+        @keyframes emerge-soft {
+            0% {
+                opacity: 0;
+                transform: scale(0.94);
+                filter: blur(8px);
+            }
+
+            40% {
+                opacity: 0.35;
+                filter: blur(3px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .menu-item-name {
+            font-size: 0.95rem;
+            color: #ffffff;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+        }
+
+        .menu-item-price {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .menu-item-desc {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.4;
+            font-weight: 300;
+        }
+
+        /* Reservation Section & Glassmorphic Card Dashboard */
+        .reserve-section {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            opacity: 0;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 15;
+            will-change: transform, opacity;
+        }
+
+        .reserve-card {
+            background: rgba(2, 5, 10, 0.78);
+            border: 1px solid rgba(232, 168, 56, 0.35);
+            border-radius: 28px;
+            padding: clamp(1.8rem, 5vw, 3rem);
+            max-width: 580px;
+            width: 90vw;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(232, 168, 56, 0.05);
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reserve-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .reserve-oval-title {
+            font-family: 'Cinzel', serif;
+            color: #ffffff;
+            font-size: clamp(1.8rem, 5vw, 2.6rem);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(232, 168, 56, 0.4);
+            margin-bottom: 0.2rem;
+        }
+
+        .reserve-subtitle {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: clamp(0.85rem, 3vw, 1.05rem);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .reserve-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+            margin-bottom: 1.5rem;
+        }
+
+        .reserve-btn-primary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.1rem 2.2rem;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-decoration: none;
+            box-shadow: 0 8px 24px rgba(37, 211, 102, 0.3);
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            cursor: none;
+        }
+
+        .reserve-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(37, 211, 102, 0.5);
+            filter: brightness(1.08);
+        }
+
+        .reserve-btn-secondary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            border: 1px solid rgba(232, 168, 56, 0.4);
+            background: rgba(232, 168, 56, 0.05);
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            cursor: none;
+        }
+
+        .reserve-btn-secondary:hover {
+            background: rgba(232, 168, 56, 0.15);
+            border-color: var(--gold);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(232, 168, 56, 0.25);
+        }
+
+        .reserve-address {
+            font-size: clamp(0.72rem, 2.5vw, 0.85rem);
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.5;
+            margin-top: 0.8rem;
+            letter-spacing: 0.03em;
+        }
+
+        /* Floating Quick Contact bar on Top Right */
+        .floating-contact-bar {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 101; /* Above standard headers */
+            display: flex;
+            gap: 0.8rem;
+            pointer-events: auto;
+            opacity: 0.95;
+            transition: all 0.3s ease;
+        }
+
+        .contact-icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 1px solid rgba(232, 168, 56, 0.35);
+            background: rgba(2, 5, 10, 0.7);
+            backdrop-filter: blur(12px);
+            color: var(--gold);
+            text-decoration: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            cursor: none;
+            appearance: none;
+            font: inherit;
+        }
+
+        .contact-icon-btn:hover {
+            color: #ffffff;
+            border-color: var(--gold);
+            transform: translateY(-3px) scale(1.08);
+            box-shadow: 0 0 20px rgba(232, 168, 56, 0.5);
+        }
+
+        .contact-icon-btn.whatsapp-color {
+            color: #25D366;
+            border-color: rgba(37, 211, 102, 0.35);
+        }
+        
+        .contact-icon-btn.whatsapp-color:hover {
+            border-color: #25D366;
+            box-shadow: 0 0 20px rgba(37, 211, 102, 0.5);
+        }
+
+        .contact-icon-btn svg,
+        .reserve-actions svg {
+            flex: 0 0 auto;
+        }
+
+        /* Realistic Kashi Photo Backdrop styling */
+        .kashi-photo-backdrop {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('ghat.png');
+            background-size: cover;
+            background-position: bottom center;
+            opacity: 0.65; /* Gold sunset transparency */
+            mix-blend-mode: screen; /* Blends flawlessly into the canvas night sky and golden moon! */
+            z-index: 1; /* Below vector gold spires */
+            pointer-events: none;
+            filter: brightness(0.9) contrast(1.1) sepia(0.15);
+            mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
+            -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
+        }
+
+        @media (max-width: 600px) {
+            .floating-contact-bar {
+                top: auto;
+                left: 50%;
+                right: auto;
+                bottom: calc(0.85rem + env(safe-area-inset-bottom));
+                transform: translateX(-50%);
+                gap: 0.45rem;
+                padding: 0.45rem;
+                border: 1px solid rgba(232, 168, 56, 0.22);
+                border-radius: 999px;
+                background: rgba(2, 5, 10, 0.72);
+                box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(18px);
+            }
+
+            .contact-icon-btn {
+                width: 42px;
+                height: 42px;
+                cursor: auto !important; /* Standard touch on mobile */
+                background: rgba(255, 255, 255, 0.045);
+                border-color: rgba(232, 168, 56, 0.24);
+            }
+
+            .reserve-btn-primary,
+            .reserve-btn-secondary {
+                cursor: auto !important;
+            }
+        }
+
+
+        /* ── Responsive & Mobile ─────────────────────────── */
+
+        /* Tablet */
+        @media (max-width: 900px) {
+            #cursor {
+                display: none !important;
+            }
+
+            * {
+                cursor: auto !important;
+            }
+
+            #sec-0,
+            #sec-2,
+            #sec-4,
+            #sec-6 {
+                left: 5%;
+            }
+
+            #sec-1,
+            #sec-3,
+            #sec-5 {
+                right: 5%;
+            }
+
+            #sec-7 {
+                left: 5%;
+                right: 5%;
+                width: 90vw;
+                top: 4vh;
+            }
+
+            .story-block:hover {
+                transform: none !important;
+            }
+        }
+
+        /* Mobile portrait */
+        @media (max-width: 600px) {
+            body {
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .fixed-ui {
+                height: 100svh;
+            }
+
+            /* All story sections: full-width strip at top */
+            #sec-0,
+            #sec-1,
+            #sec-2,
+            #sec-3,
+            #sec-4,
+            #sec-5,
+            #sec-6,
+            #sec-7 {
+                left: 4% !important;
+                right: 4% !important;
+                width: 92vw !important;
+                text-align: left !important;
+                top: calc(5.25rem + env(safe-area-inset-top)) !important;
+                max-height: calc(100svh - 10.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                scrollbar-width: none;
+            }
+
+            #sec-0::-webkit-scrollbar,
+            #sec-1::-webkit-scrollbar,
+            #sec-2::-webkit-scrollbar,
+            #sec-3::-webkit-scrollbar,
+            #sec-4::-webkit-scrollbar,
+            #sec-5::-webkit-scrollbar,
+            #sec-6::-webkit-scrollbar,
+            #sec-7::-webkit-scrollbar {
+                display: none;
+            }
+
+            /* Typography scale */
+            .story-title {
+                font-size: clamp(1.32rem, 6vw, 1.75rem) !important;
+                margin-bottom: 0.7rem !important;
+                letter-spacing: 0.06em !important;
+                text-wrap: balance;
+            }
+
+            .story-text {
+                font-size: clamp(0.9rem, 3.85vw, 1rem) !important;
+                line-height: 1.62 !important;
+                margin-bottom: 0.7rem !important;
+                letter-spacing: 0.015em !important;
+            }
+
+            .story-highlight {
+                font-size: 0.98rem !important;
+                letter-spacing: 0.055em !important;
+            }
+
+            .story-block {
+                padding: 1rem 1.05rem !important;
+                margin-bottom: 1rem !important;
+                border: 1px solid rgba(232, 168, 56, 0.18);
+                border-radius: 14px;
+                background: linear-gradient(145deg, rgba(2, 5, 10, 0.82), rgba(8, 17, 30, 0.66));
+                box-shadow: 0 16px 42px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+                backdrop-filter: blur(16px);
+            }
+
+            .story-block:hover {
+                transform: none !important;
+            }
+
+            /* Hero brand on mobile */
+            .hero-logo {
+                width: clamp(72px, 22vw, 92px);
+                height: clamp(72px, 22vw, 92px);
+                margin-bottom: 1rem;
+            }
+
+            .hero-title {
+                font-size: clamp(1.85rem, 9.2vw, 2.55rem) !important;
+                white-space: normal !important;
+                text-align: center;
+                letter-spacing: 0.075em !important;
+                line-height: 1.16;
+                max-width: min(92vw, 390px);
+            }
+
+            .hero-kicker {
+                max-width: 82vw;
+                margin-top: 0.75rem;
+                font-size: 0.68rem;
+                letter-spacing: 0.22em;
+            }
+
+            .scroll-prompt {
+                bottom: calc(5.3rem + env(safe-area-inset-bottom));
+                gap: 0.55rem;
+                font-size: 0.58rem;
+                letter-spacing: 0.24em;
+            }
+
+            .scroll-prompt .line {
+                height: 34px;
+            }
+
+            /* Menu Explorer */
+            .menu-explorer {
+                height: calc(100svh - 15.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+                min-height: 360px;
+                padding: 0.85rem;
+                gap: 0.75rem;
+                border-radius: 14px;
+                background: rgba(2, 5, 10, 0.84);
+            }
+
+            .menu-tabs {
+                gap: 0.4rem;
+                padding-bottom: 0.45rem;
+                flex-wrap: nowrap;
+                scroll-snap-type: x mandatory;
+            }
+
+            .menu-tab {
+                min-height: 42px;
+                padding: 0.55rem 0.8rem;
+                font-size: 0.68rem;
+                letter-spacing: 0.055em;
+                scroll-snap-align: start;
+            }
+
+            .menu-category-title {
+                font-size: 0.88rem;
+                margin: 0.9rem 0 0.6rem;
+            }
+
+            .menu-item {
+                margin-bottom: 0.7rem;
+            }
+
+            .menu-item-name,
+            .menu-item-price {
+                font-size: 0.86rem;
+            }
+
+            .menu-item-desc {
+                font-size: 0.76rem;
+                line-height: 1.45;
+            }
+
+            /* Image showcase */
+            .image-showcase {
+                aspect-ratio: 4/3;
+                margin-top: 0.9rem;
+                border-radius: 12px;
+            }
+
+            .image-label {
+                padding: 1.6rem 0.8rem 0.7rem;
+                font-size: 0.66rem;
+                letter-spacing: 0.055em;
+            }
+
+            .brand-header {
+                top: calc(0.8rem + env(safe-area-inset-top));
+                left: 0.9rem;
+                padding: 0.32rem 0.62rem 0.32rem 0.32rem;
+                border: 1px solid rgba(232, 168, 56, 0.18);
+                border-radius: 999px;
+                background: rgba(2, 5, 10, 0.56);
+                backdrop-filter: blur(14px);
+            }
+
+            .reserve-section {
+                width: 100vw;
+                padding: 0 1rem;
+            }
+
+            .reserve-card {
+                width: min(92vw, 430px);
+                max-height: calc(100svh - 7.6rem - env(safe-area-inset-bottom));
+                overflow-y: auto;
+                padding: 1.35rem 1rem;
+                border-radius: 18px;
+                backdrop-filter: none;
+            }
+
+            .reserve-oval-title {
+                font-size: clamp(1.35rem, 8vw, 2rem);
+                letter-spacing: 0.08em;
+            }
+
+            .reserve-subtitle {
+                margin-bottom: 1.25rem;
+                letter-spacing: 0.12em;
+            }
+
+            .reserve-btn-primary,
+            .reserve-btn-secondary {
+                min-height: 50px;
+                padding: 0.92rem 1rem;
+                border-radius: 16px;
+                font-size: 0.92rem;
+                letter-spacing: 0.035em;
+                text-align: center;
+            }
+
+            .reserve-address {
+                font-size: 0.78rem;
+                padding: 0 0.4rem;
+            }
+
+            .kashi-svg-container {
+                height: 42vh;
+            }
+
+            .kashi-photo-backdrop {
+                opacity: 0.5;
+            }
+        }
+
+        /* Landscape protection (short viewports) */
+        @media (max-height: 500px) and (orientation: landscape) {
+
+            #sec-0,
+            #sec-1,
+            #sec-2,
+            #sec-3,
+            #sec-4,
+            #sec-5,
+            #sec-6,
+            #sec-7 {
+                top: 1vh !important;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+
+            .menu-explorer {
+                height: 55vh;
+            }
+
+            .hero-title {
+                font-size: 1.6rem;
+            }
+
+            .hero-logo {
+                width: 52px;
+                height: 52px;
+                margin-bottom: 0.6rem;
+            }
+
+            .reserve-btn {
+                padding: 0.9rem 1.8rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Floating Brand Header */
+        .brand-header {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .brand-logo {
+            height: 48px;
+            width: 48px;
+            border-radius: 50%;
+            border: 1px solid var(--gold);
+            box-shadow: 0 0 15px rgba(232, 168, 56, 0.2);
+            object-fit: cover;
+        }
+
+        .brand-name {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            letter-spacing: 0.15em;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .brand-header {
+                top: calc(0.8rem + env(safe-area-inset-top));
+                left: 0.9rem;
+                gap: 0.55rem;
+                padding: 0.32rem 0.62rem 0.32rem 0.32rem;
+                border: 1px solid rgba(232, 168, 56, 0.18);
+                border-radius: 999px;
+                background: rgba(2, 5, 10, 0.56);
+                backdrop-filter: blur(14px);
+            }
+
+            .brand-logo {
+                height: 36px;
+                width: 36px;
+            }
+
+            .brand-name {
+                font-size: 0.8rem;
+                letter-spacing: 0.1em;
+            }
+        }
+
+        /* Floating Property Gallery Showcases */
+        .image-showcase {
+            margin-top: 1.2rem;
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(232, 168, 56, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            backdrop-filter: blur(4px);
+            position: relative;
+            aspect-ratio: 16/10;
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .image-showcase:hover {
+            border-color: var(--gold);
+            box-shadow: 0 12px 40px rgba(232, 168, 56, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .showcase-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.85) contrast(1.05);
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .image-showcase:hover .showcase-img {
+            filter: brightness(1) contrast(1.05);
+            transform: scale(1.04);
+        }
+
+        .image-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(2, 5, 10, 0.95));
+            padding: 0.8rem 1rem;
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Kashi SVG Skyline Hero Styling */
+        .kashi-svg-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100vw;
+            height: 52vh;
+            pointer-events: none;
+            z-index: 3;
+            will-change: transform, opacity;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .kashi-svg-skyline {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Fine glowing gold lines for the spires */
+        .kashi-line {
+            stroke: var(--gold);
+            stroke-width: 0.85;
+            fill: #02050A;
+            fill-opacity: 0.82;
+            stroke-linejoin: round;
+        }
+
+        .kashi-line-back {
+            stroke: #A27932;
+            stroke-width: 0.6;
+            fill: #010307;
+            fill-opacity: 0.95;
+            stroke-linejoin: round;
+        }
+
+        .kashi-line-front {
+            stroke: #FFE58F;
+            stroke-width: 1.1;
+            fill: #040912;
+            fill-opacity: 0.85;
+            stroke-linejoin: round;
+            filter: url(#gold-glow);
+        }
+
+        /* Final readability guardrails: keep every word inside its own space. */
+        .hero-title,
+        .hero-kicker,
+        .story-title,
+        .story-text,
+        .story-highlight,
+        .menu-category-title,
+        .menu-item-name,
+        .menu-item-price,
+        .menu-item-desc,
+        .reserve-oval-title,
+        .reserve-subtitle,
+        .reserve-address,
+        .brand-name,
+        .image-label {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        .story-section {
+            max-height: min(78vh, 760px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(232, 168, 56, 0.35) transparent;
+        }
+
+        .story-section::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .story-section::-webkit-scrollbar-thumb {
+            background: rgba(232, 168, 56, 0.35);
+            border-radius: 999px;
+        }
+
+        .story-block,
+        .reserve-card,
+        .menu-explorer {
+            min-width: 0;
+        }
+
+        .story-block br {
+            display: none;
+        }
+
+        .menu-content > div[style*="grid"] {
+            grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)) !important;
+        }
+
+        .menu-item-header {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+        }
+
+        .menu-item-name {
+            min-width: 0;
+            line-height: 1.35;
+        }
+
+        .menu-item-price {
+            flex: 0 0 auto;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+
+        .reserve-btn-primary,
+        .reserve-btn-secondary {
+            line-height: 1.25;
+            white-space: normal;
+        }
+
+        @media (max-width: 900px) {
+            .hero-brand {
+                width: min(92vw, 720px);
+            }
+
+            .hero-brand .hero-title {
+                white-space: normal;
+                text-align: center;
+                line-height: 1.08;
+            }
+
+            .story-title {
+                letter-spacing: 0.08em;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero-brand {
+                top: 46%;
+            }
+
+            .hero-brand .hero-title {
+                width: min(86vw, 340px);
+                font-size: clamp(1.5rem, 7.5vw, 2rem) !important;
+                letter-spacing: 0.045em !important;
+                word-break: keep-all;
+            }
+
+            .hero-title-line {
+                display: block;
+            }
+
+            .hero-kicker {
+                width: min(76vw, 300px);
+                font-size: clamp(0.58rem, 2.75vw, 0.72rem) !important;
+                letter-spacing: 0.055em !important;
+                line-height: 1.55;
+            }
+
+            .story-section {
+                top: calc(4.8rem + env(safe-area-inset-top)) !important;
+                max-height: calc(100svh - 9.8rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+                padding-bottom: 0.2rem;
+            }
+
+            .story-title {
+                font-size: clamp(1.18rem, 5.4vw, 1.55rem) !important;
+                line-height: 1.22 !important;
+                letter-spacing: 0.035em !important;
+            }
+
+            .story-text,
+            .story-text[style] {
+                font-size: clamp(0.86rem, 3.65vw, 0.96rem) !important;
+                line-height: 1.55 !important;
+                letter-spacing: 0.005em !important;
+            }
+
+            .story-highlight,
+            .story-highlight[style],
+            .story-highlight span,
+            .story-highlight span[style] {
+                font-size: clamp(0.9rem, 3.9vw, 1rem) !important;
+                line-height: 1.4 !important;
+                letter-spacing: 0.035em !important;
+            }
+
+            .story-block {
+                padding: 0.9rem 0.95rem !important;
+                background: linear-gradient(145deg, rgba(2, 5, 10, 0.98), rgba(7, 15, 26, 0.96)) !important;
+                box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+            }
+
+            .menu-item-header {
+                gap: 0.5rem;
+            }
+
+            .menu-explorer {
+                height: min(58svh, calc(100svh - 14.4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
+                min-height: 0 !important;
+                background: linear-gradient(160deg, rgba(2, 5, 10, 0.98), rgba(7, 15, 28, 0.96)) !important;
+                box-shadow: 0 18px 52px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+            }
+
+            .menu-category-title {
+                letter-spacing: 0.06em;
+                line-height: 1.3;
+            }
+
+            .reserve-oval-title {
+                line-height: 1.12;
+                letter-spacing: 0.045em !important;
+                text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8), 0 0 20px rgba(232, 168, 56, 0.45);
+            }
+
+            .reserve-subtitle {
+                line-height: 1.35;
+                letter-spacing: 0.07em !important;
+            }
+
+            .brand-name {
+                max-width: 44vw;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .image-label {
+                align-items: flex-end;
+                line-height: 1.25;
+            }
+
+            .reserve-card {
+                background: linear-gradient(160deg, rgba(2, 5, 10, 1), rgba(7, 15, 28, 0.99)) !important;
+                border-color: rgba(232, 168, 56, 0.45) !important;
+                box-shadow: 0 24px 70px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .brand-name {
+                display: none;
+            }
+
+            .menu-item-header {
+                grid-template-columns: 1fr;
+                gap: 0.15rem;
+            }
+
+            .menu-item-price {
+                justify-self: start;
+            }
+
+            .reserve-btn-primary,
+            .reserve-btn-secondary {
+                font-size: 0.84rem !important;
+            }
+        }
+
+        @media (max-height: 520px) {
+            .brand-header {
+                transform: scale(0.92);
+                transform-origin: top left;
+            }
+
+            .floating-contact-bar {
+                transform: translateX(-50%) scale(0.92);
+                transform-origin: bottom center;
+            }
+
+            .story-section {
+                top: 0.75rem !important;
+                max-height: calc(100svh - 1.5rem) !important;
+            }
+
+            .menu-explorer {
+                height: 58svh !important;
+            }
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+            .story-block:hover,
+            .image-showcase:hover,
+            .reserve-btn-primary:hover,
+            .reserve-btn-secondary:hover,
+            .contact-icon-btn:hover {
+                transform: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- WebGL Canvas for Three.js -->
+    <div id="webgl-canvas"></div>
+    <div class="atmosphere"></div>
+
+    <!-- Custom Cursor -->
+    <div id="cursor"></div>
+
+    <!-- Fixed HTML UI Layer (Scroll logic maps body scroll to this) -->
+    <div class="fixed-ui">
+
+        <!-- Floating Quick Contact bar on Top Right -->
+        <div class="floating-contact-bar">
+            <!-- Menu Book Icon Shortcut -->
+            <button type="button" onclick="scrollToMenu()" title="Jump to Food Menu" aria-label="Jump to food menu"
+                class="contact-icon-btn" style="color: #FFE58F; border-color: rgba(255, 229, 143, 0.35);">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            </button>
+            <a href="https://maps.app.goo.gl/jHpFVAaevMNgsuhb9" target="_blank" rel="noopener noreferrer"
+                title="Open Map Location" aria-label="Open Moon Over Kashi on Google Maps" class="contact-icon-btn">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </a>
+            <a href="tel:09278125591" title="Direct Phone Call" aria-label="Call Moon Over Kashi"
+                class="contact-icon-btn">
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            </a>
+            <a href="https://wa.me/919278125591?text=Hi%20Moon%20Over%20Kashi!%20I%20would%20like%20to%20reserve%20a%20table%20at%20your%20rooftop%20observatory."
+                target="_blank" rel="noopener noreferrer" title="WhatsApp Reservation"
+                aria-label="Reserve on WhatsApp" class="contact-icon-btn whatsapp-color">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12.012 2c-5.506 0-9.988 4.482-9.988 9.988 0 1.758.459 3.473 1.332 4.984L2 22l5.148-1.349c1.464.799 3.11 1.22 4.856 1.22l.004-.002c5.503 0 9.985-4.482 9.985-9.988 0-2.666-1.039-5.172-2.925-7.058C17.185 3.037 14.679 2 12.012 2zm6.059 13.914c-.259.73-.1.144-.1.144-.33.914-1.026 1.636-1.921 1.936-.459.155-1.026.236-3.218-.67-2.392-.988-4.22-3.242-5.115-4.475-.068-.094-.128-.184-.178-.266-.312-.486-1.468-1.979-1.468-3.774 0-1.794.935-2.678 1.272-3.013.337-.335.719-.419.957-.419.239 0 .479.002.686.012.22.01.449-.038.7.575.259.633.886 2.164.962 2.317.078.153.129.332.029.532-.1.2-.201.326-.302.449-.101.123-.213.256-.303.35-.1.106-.205.223-.088.424.117.201.52.859 1.116 1.39.771.686 1.417.899 1.621.999.205.1.326.075.449-.068.123-.143.52-.605.659-.809.14-.204.28-.17.479-.096.2.074 1.272.6 1.493.71.22.111.368.167.422.259.055.093.055.539-.204 1.271z"></path></svg>
+            </a>
+        </div>
+
+        <!-- Permanent Floating Brand Header (Fades in on scroll) -->
+        <div class="brand-header">
+            <img src="logo.jpeg" alt="Moon Over Kashi Logo" class="brand-logo">
+            <span class="brand-name">MOON OVER KASHI</span>
+        </div>
+
+        <!-- Flying Hero Branding Intro -->
+        <div class="hero-brand" id="main-title">
+            <img src="logo.jpeg" alt="Moon Over Kashi Logo" class="hero-logo">
+            <h1 class="hero-title"><span class="hero-title-line">MOON OVER</span> <span class="hero-title-line">KASHI</span></h1>
+            <div class="hero-kicker">Rooftop dining above the timeless ghats</div>
+        </div>
+
+        <!-- Timeless Kashi SVG Skyline Backdrop -->
+        <div class="kashi-svg-container">
+            <!-- Realistic background photo of Varanasi Ghats (ghat.png) -->
+            <div class="kashi-photo-backdrop"></div>
+            <svg viewBox="0 0 1600 500" preserveAspectRatio="xMidYEnd meet" class="kashi-svg-skyline">
+                <defs>
+                    <filter id="gold-glow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="3" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                    <linearGradient id="fire-grad" x1="0" y1="1" x2="0" y2="0">
+                        <stop offset="0%" stop-color="#FF3E00" />
+                        <stop offset="60%" stop-color="#FF9E00" />
+                        <stop offset="100%" stop-color="#FFFFE0" stop-opacity="0" />
+                    </linearGradient>
+                    <linearGradient id="window-glow" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#FFE58F" stop-opacity="0.4" />
+                        <stop offset="100%" stop-color="#E8A838" stop-opacity="0.05" />
+                    </linearGradient>
+                </defs>
+
+                <!-- 1. LEFT-SIDE: Stacked Ancient Dense Buildings & Retaining Walls -->
+                <!-- Distant building silhouette -->
+                <rect class="kashi-line-back" x="0" y="200" width="340" height="200" />
+                <rect class="kashi-line-back" x="40" y="140" width="120" height="60" />
+                <rect class="kashi-line-back" x="180" y="110" width="130" height="90" />
+                <path class="kashi-line-back" d="M 180 110 L 245 50 L 310 110" />
+
+                <!-- Detailed Midground Buildings -->
+                <rect class="kashi-line" x="10" y="240" width="320" height="160" />
+                <!-- Massive Retaining Wall with Arches -->
+                <rect class="kashi-line" x="10" y="320" width="320" height="80" fill="#010307" />
+                <path class="kashi-line" d="M 30 360 Q 45 345 60 360 L 60 400 L 30 400 Z" />
+                <path class="kashi-line" d="M 90 360 Q 105 345 120 360 L 120 400 L 90 400 Z" />
+                <path class="kashi-line" d="M 150 360 Q 165 345 180 360 L 180 400 L 150 400 Z" />
+                <path class="kashi-line" d="M 210 360 Q 225 345 240 360 L 240 400 L 210 400 Z" />
+                <path class="kashi-line" d="M 270 360 Q 285 345 300 360 L 300 400 L 270 400 Z" />
+
+                <!-- Upper Residential Rooms & Balconies -->
+                <rect class="kashi-line" x="25" y="170" width="110" height="70" />
+                <rect class="kashi-line" x="145" y="190" width="90" height="50" />
+                <rect class="kashi-line" x="245" y="150" width="80" height="90" />
+                <!-- Triangular classical roofs -->
+                <path class="kashi-line" d="M 25 170 L 80 120 L 135 170 Z" />
+                <path class="kashi-line" d="M 245 150 L 285 110 L 325 150 Z" />
+
+                <!-- Glowing Windows (Varanasi living houses) -->
+                <rect x="45" y="190" width="12" height="20" fill="url(#window-glow)" stroke="var(--gold)" stroke-width="0.5" rx="2" />
+                <rect x="70" y="190" width="12" height="20" fill="url(#window-glow)" stroke="var(--gold)" stroke-width="0.5" rx="2" />
+                <rect x="95" y="190" width="12" height="20" fill="url(#window-glow)" stroke="var(--gold)" stroke-width="0.5" rx="2" />
+                <rect x="160" y="205" width="10" height="15" fill="url(#window-glow)" stroke="var(--gold)" stroke-width="0.5" rx="1" />
+                <rect x="180" y="205" width="10" height="15" fill="url(#window-glow)" stroke="var(--gold)" stroke-width="0.5" rx="1" />
+                <rect x="260" y="170" width="12" height="22" fill="url(#window-glow)" stroke="var(--gold)" stroke-width="0.5" rx="2" />
+                <rect x="290" y="170" width="12" height="22" fill="url(#window-glow)" stroke="var(--gold)" stroke-width="0.5" rx="2" />
+
+
+                <!-- 2. CENTER-LEFT: Breathtaking Nagara Temple Spire Cluster (Kashi Vishwanath Style) -->
+                <!-- Distant cluster spires -->
+                <path class="kashi-line-back" d="M 370 400 L 370 200 C 370 140 395 80 400 60 C 405 80 430 140 430 200 Z" />
+                <path class="kashi-line-back" d="M 420 400 L 420 220 C 420 160 445 100 450 80 C 455 100 480 160 480 220 Z" />
+
+                <!-- Majestic Main Shikhara (X: 520) -->
+                <path class="kashi-line" d="M 460 400 L 460 210 C 460 130 500 50 520 20 C 540 50 580 130 580 210 L 580 400 Z" stroke-width="1.3" />
+                <!-- Ribbed Nagara tiered ridges -->
+                <line x1="475" y1="180" x2="565" y2="180" stroke="var(--gold)" stroke-width="0.95" />
+                <line x1="485" y1="150" x2="555" y2="150" stroke="var(--gold)" stroke-width="0.95" />
+                <line x1="495" y1="120" x2="545" y2="120" stroke="var(--gold)" stroke-width="0.95" />
+                <line x1="503" y1="90" x2="537" y2="90" stroke="var(--gold)" stroke-width="0.95" />
+                <line x1="510" y1="60" x2="530" y2="60" stroke="var(--gold)" stroke-width="0.95" />
+                
+                <!-- Amalaka Disk, Kalasha & Red Wavy Flag -->
+                <ellipse cx="520" cy="18" rx="14" ry="5.5" class="kashi-line" fill="#02050A" />
+                <line x1="520" y1="13" x2="520" y2="-15" stroke="var(--gold)" stroke-width="1.2" />
+                <!-- Dynamic floating red flag -->
+                <path d="M 520 -15 C 500 -12 490 -22 470 -16 C 485 -8 505 -8 520 -9 Z" fill="#FF3E00" stroke="#FFE58F" stroke-width="0.75" />
+
+                <!-- Cascading Miniature Spires (Urushringas) -->
+                <path class="kashi-line" d="M 440 400 C 440 280 475 200 480 170 C 485 200 495 280 495 400" stroke-width="0.85" />
+                <path class="kashi-line" d="M 545 400 C 545 280 555 200 560 170 C 565 200 600 280 600 400" stroke-width="0.85" />
+
+                <!-- Sturdy Front Stone Porch (Mandapa) with detailed cusped arches -->
+                <rect class="kashi-line" x="420" y="310" width="200" height="90" />
+                <line x1="420" y1="315" x2="620" y2="315" stroke="var(--gold)" stroke-width="1.5" />
+                <path class="kashi-line" d="M 445 315 L 445 400 M 470 315 L 470 400 M 570 315 L 570 400 M 595 315 L 595 400" stroke-width="0.85" />
+                <!-- Cusped arch silhouettes on the porch -->
+                <path class="kashi-line" d="M 470 340 Q 520 315 570 340" fill="none" stroke-width="1.0" />
+                <path class="kashi-line" d="M 470 360 Q 520 345 570 360" fill="none" stroke-width="0.75" />
+                <path class="kashi-line" d="M 445 350 Q 457.5 340 470 350" fill="none" stroke-width="0.75" />
+                <path class="kashi-line" d="M 570 350 Q 582.5 340 595 350" fill="none" stroke-width="0.75" />
+
+
+                <!-- 3. CENTER-RIGHT: Fortified Sandstone Palace stepping up to the right -->
+                <rect class="kashi-line-back" x="660" y="210" width="460" height="190" />
+                <rect class="kashi-line-back" x="800" y="150" width="300" height="150" />
+                <rect class="kashi-line-back" x="920" y="100" width="160" height="150" />
+
+                <!-- Sandstone Palace Main Walls -->
+                <rect class="kashi-line" x="670" y="230" width="440" height="170" />
+                <!-- Step 2 level -->
+                <rect class="kashi-line" x="810" y="170" width="290" height="100" />
+                <!-- Step 3 level -->
+                <rect class="kashi-line" x="930" y="110" width="160" height="85" />
+
+                <!-- Decorative cornices and horizontal trims -->
+                <line x1="670" y1="235" x2="1110" y2="235" stroke="var(--gold)" stroke-width="1.5" />
+                <line x1="810" y1="175" x2="1100" y2="175" stroke="var(--gold)" stroke-width="1.2" />
+                <line x1="930" y1="115" x2="1090" y2="115" stroke="var(--gold)" stroke-width="1.2" />
+
+                <!-- Beautiful arched windows and galleries -->
+                <path class="kashi-line" d="M 695 270 Q 705 250 715 270 L 715 295 L 695 295 Z" />
+                <path class="kashi-line" d="M 740 270 Q 750 250 760 270 L 760 295 L 740 295 Z" />
+                <path class="kashi-line" d="M 785 270 Q 795 250 805 270 L 805 295 L 785 295 Z" />
+                
+                <path class="kashi-line" d="M 835 205 Q 845 190 855 205 L 855 230 L 835 230 Z" />
+                <path class="kashi-line" d="M 880 205 Q 890 190 900 205 L 900 230 L 880 230 Z" />
+                
+                <path class="kashi-line" d="M 955 140 Q 965 125 975 140 L 975 165 L 955 165 Z" />
+                <path class="kashi-line" d="M 1000 140 Q 1010 125 1020 140 L 1020 165 L 1000 165 Z" />
+                <path class="kashi-line" d="M 1045 140 Q 1055 125 1065 140 L 1065 165 L 1045 165 Z" />
+
+                <!-- Open terrace balconies with delicate vertical railings -->
+                <line x1="670" y1="222" x2="810" y2="222" stroke="var(--gold)" stroke-width="0.8" />
+                <path d="M 670 230 L 670 222 M 690 230 L 690 222 M 710 230 L 710 222 M 730 230 L 730 222 M 750 230 L 750 222 M 770 230 L 770 222 M 790 230 L 790 222 M 810 230 L 810 222" stroke="var(--gold)" stroke-width="0.5" />
+
+                <line x1="810" y1="162" x2="930" y2="162" stroke="var(--gold)" stroke-width="0.8" />
+                <path d="M 810 170 L 810 162 M 830 170 L 830 162 M 850 170 L 850 162 M 870 170 L 870 162 M 890 170 L 890 162 M 910 170 L 910 162 M 930 170 L 930 162" stroke="var(--gold)" stroke-width="0.5" />
+
+                <!-- Beautiful Observatory Domes (Chhatris) catching the starlight -->
+                <path class="kashi-line" d="M 770 230 C 770 195 810 195 810 230 Z" />
+                <line x1="790" y1="195" x2="790" y2="183" stroke="var(--gold)" stroke-width="0.8" />
+
+                <path class="kashi-line" d="M 910 170 C 910 140 940 140 940 170 Z" />
+                <line x1="925" y1="140" x2="925" y2="130" stroke="var(--gold)" stroke-width="0.8" />
+
+                <path class="kashi-line" d="M 1060 110 C 1060 85 1090 85 1090 110 Z" />
+                <line x1="1075" y1="85" x2="1075" y2="75" stroke="var(--gold)" stroke-width="0.8" />
+
+
+                <!-- 4. FAR RIGHT: Magnificent Leaning Temple of Varanasi (Ratneshwar Mahadev) -->
+                <!-- Deep silhouette in far background -->
+                <g transform="rotate(7.8 1350 400)">
+                    <path class="kashi-line-back" d="M 1300 400 L 1300 240 C 1300 160 1335 90 1345 70 C 1355 90 1390 160 1390 240 L 1390 400 Z" />
+                </g>
+
+                <!-- Highly Detailed Ribbed Leaning Spire (rotated 8.2 degrees) -->
+                <g transform="rotate(8.4 1350 400)">
+                    <path class="kashi-line" d="M 1310 400 L 1310 210 C 1310 130 1340 60 1350 40 C 1360 60 1390 130 1390 210 L 1390 400 Z" stroke-width="1.25" />
+                    <!-- Distinctive Nagara horizontal layered ribs -->
+                    <line x1="1322" y1="180" x2="1378" y2="180" stroke="var(--gold)" stroke-width="0.8" />
+                    <line x1="1327" y1="150" x2="1373" y2="150" stroke="var(--gold)" stroke-width="0.8" />
+                    <line x1="1332" y1="120" x2="1368" y2="120" stroke="var(--gold)" stroke-width="0.8" />
+                    <line x1="1337" y1="90" x2="1363" y2="90" stroke="var(--gold)" stroke-width="0.8" />
+                    <line x1="1342" y1="65" x2="1358" y2="65" stroke="var(--gold)" stroke-width="0.8" />
+                    
+                    <!-- Fluted Amalaka Ring and spire pin -->
+                    <ellipse cx="1350" cy="36" rx="10" ry="4" class="kashi-line" fill="#02050A" />
+                    <line x1="1350" y1="32" x2="1350" y2="16" stroke="var(--gold)" stroke-width="1.0" />
+
+                    <!-- Side leaning pillared pavilion (submerged look) -->
+                    <path class="kashi-line" d="M 1260 400 L 1260 280 L 1310 240 L 1310 400 Z" />
+                    <line x1="1260" y1="285" x2="1310" y2="245" stroke="var(--gold)" stroke-width="1.5" />
+                    <rect class="kashi-line" x="1275" y="285" width="8" height="115" />
+                    <rect class="kashi-line" x="1295" y="270" width="8" height="130" />
+                </g>
+
+                <!-- Submerged river water splashes around the leaning temple base -->
+                <path class="kashi-line-front" d="M 1210 395 Q 1230 380 1250 395 Q 1270 410 1290 395 Q 1310 380 1330 395 Q 1350 410 1370 395 Q 1390 380 1410 395" fill="none" stroke-width="1.0" />
+                <path class="kashi-line-front" d="M 1225 405 Q 1245 390 1265 405 Q 1285 420 1305 405 Q 1325 390 1345 405" fill="none" stroke-width="0.7" stroke="rgba(255,245,170,0.4)" />
+
+
+                <!-- 5. STEEP STONE GHAT STEPS (Cascading across the bottom, highly layered) -->
+                <!-- Base stepped platform blocks -->
+                <g class="kashi-line">
+                    <path d="M 0 330 L 1600 330 M 0 340 L 1600 340 M 0 350 L 1600 350 M 0 360 L 1600 360 M 0 370 L 1600 370 M 0 380 L 1600 380 M 0 390 L 1600 390 M 0 400 L 1600 400" stroke-width="0.5" />
+                </g>
+                <!-- Detailed angular stairway vertical borders dividing the sections -->
+                <path class="kashi-line" d="M 120 330 L 140 400 M 130 330 L 150 400 M 140 330 L 160 400" stroke-width="0.6" />
+                <path class="kashi-line" d="M 330 330 L 350 400 M 340 330 L 360 400" stroke-width="0.6" />
+                <path class="kashi-line" d="M 640 330 L 660 400 M 650 330 L 670 400" stroke-width="0.6" />
+                <path class="kashi-line" d="M 800 330 L 820 400 M 810 330 L 830 400" stroke-width="0.6" />
+                <path class="kashi-line" d="M 1120 330 L 1140 400 M 1130 330 L 1150 400" stroke-width="0.6" />
+
+
+                <!-- 6. FOREGROUND PLATFORMS, AARTI CHATTRIS & CREMATION LIGHT -->
+                <!-- Dashashwamedh Aarti Platforms & Golden Umbrellas -->
+                <g class="kashi-line-front">
+                    <rect x="345" y="345" width="130" height="40" rx="3" />
+                    <!-- Left Aarti Chattri -->
+                    <path d="M 350 345 L 350 315 Q 370 295 390 315 L 390 345 Z" />
+                    <line x1="370" y1="315" x2="370" y2="295" stroke="#FFE58F" stroke-width="1.0" />
+                    <circle cx="370" cy="335" r="10" fill="rgba(255,160,30,0.35)" stroke="none" />
+                    <circle cx="370" cy="335" r="3.5" fill="#FFE58F" stroke="none" />
+
+                    <!-- Right Aarti Chattri -->
+                    <path d="M 425 345 L 425 315 Q 445 295 465 315 L 465 345 Z" />
+                    <line x1="445" y1="315" x2="445" y2="295" stroke="#FFE58F" stroke-width="1.0" />
+                    <circle cx="445" cy="335" r="10" fill="rgba(255,160,30,0.35)" stroke="none" />
+                    <circle cx="445" cy="335" r="3.5" fill="#FFE58F" stroke="none" />
+                </g>
+
+                <!-- Manikarnika Burning Pyre Amber Flame Glow -->
+                <g class="kashi-line-front">
+                    <rect x="1140" y="340" width="85" height="45" rx="3" />
+                    <!-- Stacked wooden pyre logs -->
+                    <line x1="1150" y1="340" x2="1215" y2="340" stroke="#CA7912" stroke-width="4" stroke-linecap="round" />
+                    <line x1="1155" y1="336" x2="1210" y2="336" stroke="#FF9E00" stroke-width="3" stroke-linecap="round" />
+                    <!-- Hot amber fiery flame vectors matching the photo -->
+                    <path d="M 1152 334 C 1140 270 1175 210 1182 155 C 1190 210 1220 270 1208 334 Z" fill="url(#fire-grad)" stroke="none" />
+                    <path d="M 1167 334 C 1160 290 1178 250 1182 210 C 1186 250 1205 290 1197 334 Z" fill="rgba(255,235,110,0.9)" stroke="none" />
+                    <circle cx="1182" cy="190" r="12" fill="rgba(255,100,0,0.25)" filter="url(#gold-glow)" stroke="none" />
+                </g>
+
+
+                <!-- 7. TRADITIONAL ROWING BOATS MOORED ON THE WATER -->
+                <g class="kashi-line-front">
+                    <!-- Boat Left (X: 280) -->
+                    <path d="M 280 432 C 262 432 253 425 245 420 L 325 420 C 317 425 308 432 280 432 Z" />
+                    <line x1="280" y1="420" x2="280" y2="390" stroke="#FFE58F" stroke-width="0.8" />
+                    <circle cx="280" cy="387" r="3.5" fill="#FFE58F" stroke="none" />
+                    <line x1="280" y1="420" x2="298" y2="426" stroke="#FFE58F" stroke-width="0.8" />
+
+                    <!-- Boat Right (X: 1240) -->
+                    <path d="M 1240 435 C 1222 435 1213 428 1205 423 L 1285 423 C 1277 428 1268 435 1240 435 Z" />
+                    <line x1="1240" y1="423" x2="1240" y2="393" stroke="#FFE58F" stroke-width="0.8" />
+                    <line x1="1240" y1="423" x2="1258" y2="429" stroke="#FFE58F" stroke-width="0.8" />
+                </g>
+
+
+                <!-- 8. SHIMMERING RIVER WAVES (At the very bottom base) -->
+                <path class="kashi-line-front" d="M 0 440 C 200 445 400 435 600 440 C 800 445 1000 435 1200 440 C 1400 445 1600 435 1600 440" fill="none" stroke-width="0.8" />
+                <path class="kashi-line-front" d="M 0 460 C 200 455 400 465 600 460 C 800 455 1000 465 1200 460 C 1400 455 1600 465 1600 460" fill="none" stroke-width="0.8" stroke="rgba(255,245,170,0.5)" />
+            </svg>
+        </div>
+
+        <div id="scroll-prompt" class="scroll-prompt">
+            <span>Initiate Descent</span>
+            <div class="line"></div>
+        </div>
+
+        <!-- Story Sections -->
+        <div class="story-section" id="sec-0">
+            <div class="story-title">Moon Over Kashi</div>
+            <div class="story-block">
+                <div class="story-highlight" style="font-size: 1.25rem; margin-bottom: 0.5rem;">Rooftop & Riverview
+                    Restaurant</div>
+                <div class="story-text">Perched above the sacred waters of the Ganga, beneath the open sky and moonlit
+                    evenings, Moon Over Kashi is where global flavors meet the soul of Kashi.</div>
+                <div class="story-highlight"
+                    style="font-size: 1rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 1rem;">
+                    “Where the world arrives, and Kashi welcomes it.”</div>
+                <div class="story-text" style="font-size: 0.85rem; color: rgba(255,255,255,0.4); margin-top: 0.8rem;">
+                    Chausatti Ghat, D22/10, near Chausatti Temple, Pandey Ghat, Varanasi, UP 221001</div>
+            </div>
+        </div>
+
+        <div class="story-section" id="sec-1">
+            <div class="story-title">Our Story</div>
+            <div class="story-block">
+                <div class="story-highlight" style="font-size: 1.15rem; margin-bottom: 0.6rem; color: #fff;">Born from a
+                    Sacred Spark</div>
+                <div class="story-text">Born from a love story in <span class="story-highlight">VARANASI</span>, and
+                    inspired by journeys across the world.</div>
+                <div class="story-text">He belongs to this timeless city — where every sunrise touches the Ganga, every
+                    ghat holds a story, and every lane carries the soul of Kashi.</div>
+                <div class="story-text">She comes from the vibrant heart of <span class="story-highlight">HONG
+                        KONG</span> — a city of energy, culture, and endless inspiration.</div>
+            </div>
+        </div>
+
+        <div class="story-section" id="sec-2">
+            <div class="story-title">The Journey</div>
+            <div class="story-block">
+                <div class="story-highlight" style="font-size: 1.15rem; margin-bottom: 0.6rem; color: #fff;">The
+                    Universal Language</div>
+                <div class="story-text">Together, we travelled across countries, discovered new cultures, shared
+                    countless meals, and learned one beautiful truth:</div>
+                <div class="story-highlight"
+                    style="color: var(--gold); font-size: 1.15rem; margin: 0.8rem 0; font-family: 'Cinzel', serif;">Food
+                    is the world’s most universal language.</div>
+                <div class="story-text" style="font-size: 0.95rem; font-weight: 300;">It connects strangers. Creates
+                    memories. Brings people closer. And turns moments into stories.</div>
+            </div>
+        </div>
+
+        <div class="story-section" id="sec-3">
+            <div class="story-title">The Dream</div>
+            <div class="story-block">
+                <div class="story-text">From hidden cafés in bustling cities to unforgettable meals shared across
+                    continents, every journey left behind a memory, a flavor, and an inspiration.</div>
+                <div class="story-highlight" style="font-size: 1.15rem; color: #fff; margin: 0.8rem 0;">And slowly, a
+                    dream began to take shape.</div>
+                <div class="story-text">A dream to create a place where people would not simply come to eat — <br><span
+                        class="story-highlight" style="font-size: 1.1rem; color: var(--gold);">but to feel, to connect,
+                        and to experience.</span></div>
+
+                <div class="image-showcase">
+                    <img src="outer.jpeg" alt="Moon Over Kashi Rooftop & Riverview" class="showcase-img">
+                    <div class="image-label">🌙 Rooftop Deck & Riverview</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="story-section" id="sec-4">
+            <div class="story-title">The Plate</div>
+            <div class="story-block">
+                <div class="story-text" style="margin-bottom: 0.8rem;">Every dish we serve carries a piece of our
+                    journey — the places we have explored, the cultures we have embraced, and the flavors we have fallen
+                    in love with.</div>
+                <div class="story-highlight"
+                    style="color: var(--gold); font-size: 1.25rem; text-transform: uppercase; margin-bottom: 0.5rem; letter-spacing: 0.1em; font-family: 'Cinzel', serif;">
+                    Global Flavors, Rooted in Kashi.</div>
+                <div class="story-text" style="font-size: 0.95rem; line-height: 1.6; font-style: italic;">Crafted with
+                    passion. Inspired by travel. Rooted in tradition. <br>All brought together on <span
+                        class="story-highlight" style="font-style: normal; color: #fff;">ONE PLATE</span>.</div>
+                <div class="story-highlight"
+                    style="font-size: 1.1rem; margin-top: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase;">
+                    Taste. Travel. Experience. <br><span style="color: var(--gold); font-size: 0.9rem;">🌙 Dining Under
+                        The Stars</span></div>
+            </div>
+        </div>
+
+        <div class="story-section" id="sec-5">
+            <div class="story-title">Founder Story</div>
+            <div class="story-block">
+                <div class="story-highlight" style="font-size: 1.3rem; margin-bottom: 0.2rem; color: #fff;">Lalit Verma
+                </div>
+                <div class="story-text"
+                    style="color: var(--gold); font-size: 0.85rem; letter-spacing: 0.25em; text-transform: uppercase; margin-bottom: 1rem;">
+                    Visionary • Dreamer • Creator</div>
+                <div class="story-text">Moon Over Kashi was never meant to be just a restaurant. It began as an idea — a
+                    dream to create something that people would remember long after they left.</div>
+                <div class="story-text">Lalit Verma imagined a place where food would become more than cuisine — it
+                    would become <span class="story-highlight">connection</span>.</div>
+                <div class="story-text"
+                    style="font-size: 0.9rem; font-style: italic; border-left: 2px solid var(--gold); padding-left: 1rem; margin-top: 0.8rem;">
+                    "True hospitality is not only about serving food. It is about creating emotions, creating belonging,
+                    and creating memories."</div>
+            </div>
+        </div>
+
+        <div class="story-section" id="sec-6">
+            <div class="story-title">The Soul</div>
+            <div class="story-block">
+                <div class="story-highlight" style="font-size: 1.25rem; margin-bottom: 0.5rem; color: #fff;">The Heart
+                    of the House</div>
+                <div class="story-text">Not every member of the team wears a uniform. Some simply become part of the
+                    soul of a place.</div>
+                <div class="story-text" style="margin-bottom: 0.8rem;">Our beloved Manager is more than a companion. He
+                    is our greeter, our silent host, the center of attention, and the friend every guest remembers.
+                </div>
+                <div class="story-highlight" style="color: var(--gold); font-size: 1.1rem; margin-bottom: 0.5rem;">
+                    Hospitality is not a service. It is family.</div>
+                <div class="story-text" style="font-size: 0.9rem; font-weight: 300;">Together, we don’t just serve food.
+                    We create memories. <br><span class="story-highlight"
+                        style="color: #fff; font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase;">Good
+                        Food • Great Vibes • Memories.</span></div>
+
+                <div class="image-showcase">
+                    <img src="inside.jpeg" alt="Moon Over Kashi Starlit Observatory Dining Room" class="showcase-img">
+                    <div class="image-label">✨ Starlit Observatory Dining</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- The Celestial Menu Explorer -->
+        <div class="story-section" id="sec-7">
+            <div class="story-title" style="margin-bottom: 0.8rem;">Celestial Menu</div>
+
+            <div class="menu-explorer">
+                <div class="menu-tabs">
+                    <button type="button" class="menu-tab active" onclick="switchMenuTab('sunrise')">Sunrise Orbit</button>
+                    <button type="button" class="menu-tab" onclick="switchMenuTab('starters')">Sacred Starters</button>
+                    <button type="button" class="menu-tab" onclick="switchMenuTab('mains')">Celestial Mains</button>
+                    <button type="button" class="menu-tab" onclick="switchMenuTab('elixirs')">Cosmic Elixirs</button>
+                </div>
+
+                <div class="menu-content fade-in" id="menu-content-area">
+                    <div class="menu-category-title">Breakfast Platters</div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Veg English Breakfast</span>
+                            <span class="menu-item-price">₹599</span>
+                        </div>
+                        <div class="menu-item-desc">Choice of eggs, hash brown, sauté mushroom, baked beans, grilled
+                            tomatoes, brown bread, tea / coffee / juice.</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Non-Veg English Breakfast</span>
+                            <span class="menu-item-price">₹799</span>
+                        </div>
+                        <div class="menu-item-desc">Choice of eggs, chicken chunks, chicken sausages, baked beans,
+                            grilled tomatoes, brown bread, tea / coffee / juice.</div>
+                    </div>
+
+                    <div class="menu-category-title">Sandwiches</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Grilled Cheese</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Veg Grilled Cheese</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Veg Club Sandwich</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken Grilled Cheese</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken Club Sandwich</span>
+                                <span class="menu-item-price">₹399</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Special Loaded Veg</span>
+                                <span class="menu-item-price">₹449</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Moon Over Special Loaded Non-Veg</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Waffles & Pancakes</div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Chocolate Waffle</span>
+                            <span class="menu-item-price">₹299</span>
+                        </div>
+                        <div class="menu-item-desc">Served warm with vanilla ice cream.</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Nutella Waffle</span>
+                            <span class="menu-item-price">₹299</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Pancake with Butter & Honey</span>
+                            <span class="menu-item-price">₹299</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Banana Pancake with Maple Syrup</span>
+                            <span class="menu-item-price">₹299</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Fruits, Honey & Whipped Cream Pancake</span>
+                            <span class="menu-item-price">₹399</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Moon Over Chocolate Overloaded Pancake</span>
+                            <span class="menu-item-price">₹399</span>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Eggs & Omelettes</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Boiled / Fried / Poached</span>
+                                <span class="menu-item-price">₹149</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Masala / Cheese Omelette</span>
+                                <span class="menu-item-price">₹199</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Scrambled Egg</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Cheese Spinach Omelette</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Mushroom Omelette</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Luxury Observatory Reservation Dashboard -->
+        <div class="reserve-section" id="reserve-sec">
+            <div class="reserve-card">
+                <div class="reserve-oval-title">Reserve Your Orbit</div>
+                <div class="reserve-subtitle">Moon Over Kashi • Varanasi</div>
+                
+                <div class="reserve-actions">
+                    <!-- WhatsApp Chat Link -->
+                    <a href="https://wa.me/919278125591?text=Hi%20Moon%20Over%20Kashi!%20I%20would%20like%20to%20reserve%20a%20table%20at%20your%20rooftop%20observatory."
+                        target="_blank" rel="noopener noreferrer" class="reserve-btn-primary">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="margin-right: 10px;"><path d="M12.012 2c-5.506 0-9.988 4.482-9.988 9.988 0 1.758.459 3.473 1.332 4.984L2 22l5.148-1.349c1.464.799 3.11 1.22 4.856 1.22l.004-.002c5.503 0 9.985-4.482 9.985-9.988 0-2.666-1.039-5.172-2.925-7.058C17.185 3.037 14.679 2 12.012 2zm6.059 13.914c-.259.73-.1.144-.1.144-.33.914-1.026 1.636-1.921 1.936-.459.155-1.026.236-3.218-.67-2.392-.988-4.22-3.242-5.115-4.475-.068-.094-.128-.184-.178-.266-.312-.486-1.468-1.979-1.468-3.774 0-1.794.935-2.678 1.272-3.013.337-.335.719-.419.957-.419.239 0 .479.002.686.012.22.01.449-.038.7.575.259.633.886 2.164.962 2.317.078.153.129.332.029.532-.1.2-.201.326-.302.449-.101.123-.213.256-.303.35-.1.106-.205.223-.088.424.117.201.52.859 1.116 1.39.771.686 1.417.899 1.621.999.205.1.326.075.449-.068.123-.143.52-.605.659-.809.14-.204.28-.17.479-.096.2.074 1.272.6 1.493.71.22.111.368.167.422.259.055.093.055.539-.204 1.271z"></path></svg>
+                        Reserve on WhatsApp
+                    </a>
+                    
+                    <!-- Direct calling link -->
+                    <a href="tel:09278125591" class="reserve-btn-secondary">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" style="margin-right: 8px;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                        Call: 092781 25591
+                    </a>
+                    
+                    <!-- Google Maps Navigation Link -->
+                    <a href="https://maps.app.goo.gl/jHpFVAaevMNgsuhb9" target="_blank" rel="noopener noreferrer"
+                        class="reserve-btn-secondary">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" style="margin-right: 8px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        Find Us on Maps
+                    </a>
+                </div>
+                
+                <div class="reserve-address">
+                    📍 Chausatti Ghat, D22/10, Near Chausatti Temple, Pandey Ghat, Varanasi, UP 221001
+                </div>
+
+                <div class="developer-by" style="margin-top: 1.5rem; font-size: 0.72rem; color: rgba(255,255,255,0.3); letter-spacing: 0.12em; font-family: 'Inter', sans-serif;">
+                    Developed by <span style="color: var(--gold); font-weight: 500;">Shashank</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Core Logic -->
+    <script>
+        // === CELESTIAL MENU EXPLORER DATA ===
+        const menuData = {
+            sunrise: `
+                    <div class="menu-category-title">Breakfast Platters</div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Veg English Breakfast</span>
+                            <span class="menu-item-price">₹599</span>
+                        </div>
+                        <div class="menu-item-desc">Choice of eggs, hash brown, sauté mushroom, baked beans, grilled tomatoes, brown bread, tea / coffee / juice.</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Non-Veg English Breakfast</span>
+                            <span class="menu-item-price">₹799</span>
+                        </div>
+                        <div class="menu-item-desc">Choice of eggs, chicken chunks, chicken sausages, baked beans, grilled tomatoes, brown bread, tea / coffee / juice.</div>
+                    </div>
+
+                    <div class="menu-category-title">Sandwiches</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Grilled Cheese</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Veg Grilled Cheese</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Veg Club Sandwich</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken Grilled Cheese</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken Club Sandwich</span>
+                                <span class="menu-item-price">₹399</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Special Loaded Veg</span>
+                                <span class="menu-item-price">₹449</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Moon Over Special Loaded Non-Veg</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Waffles & Pancakes</div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Chocolate Waffle</span>
+                            <span class="menu-item-price">₹299</span>
+                        </div>
+                        <div class="menu-item-desc">Served warm with vanilla ice cream.</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Nutella Waffle</span>
+                            <span class="menu-item-price">₹299</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Pancake with Butter & Honey</span>
+                            <span class="menu-item-price">₹299</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Banana Pancake with Maple Syrup</span>
+                            <span class="menu-item-price">₹299</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Fruits, Honey & Whipped Cream Pancake</span>
+                            <span class="menu-item-price">₹399</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Moon Over Chocolate Overloaded Pancake</span>
+                            <span class="menu-item-price">₹399</span>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Eggs & Omelettes</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Boiled / Fried / Poached</span>
+                                <span class="menu-item-price">₹149</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Masala / Cheese Omelette</span>
+                                <span class="menu-item-price">₹199</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Scrambled Egg</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Cheese Spinach Omelette</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Mushroom Omelette</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                    </div>
+            `,
+            starters: `
+                    <div class="menu-category-title">Sacred Veg Starters</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Paneer Pakoda</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Hara Bhara Kabab</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Mushroom Kurkure</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Paneer Tikka</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Malai Paneer Tikka</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Veg / Fried / Crunchy Momo</span>
+                                <span class="menu-item-price">₹249/₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Crispy Babycorn / Spring Rolls</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chilli Paneer Dry / Manchurian</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Honey Chilli Potatoes</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Guacamole with Chips</span>
+                                <span class="menu-item-price">₹449</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Garlic Mushroom / Quesadillas</span>
+                                <span class="menu-item-price">₹449</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Street Corn Nachos</span>
+                                <span class="menu-item-price">₹449</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Banarasi Laal Mirch Paneer Tikka</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                            <div class="menu-item-desc">Paneer cubes marinated in yogurt and local red chili pickle, grilled in clay tandoor.</div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Thai Zucchini Stir Fry</span>
+                                <span class="menu-item-price">₹449</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Hot Basil Paneer</span>
+                                <span class="menu-item-price">₹449</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Sacred Non-Veg Starters</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Egg Pakora</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Banarasi Fish Fry</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken Tikka</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Malai Chicken Tikka</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Korean Chicken Wings</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chilli Garlic / Kung Pao Chicken</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken Lollipop / Chicken 65</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Thai Chicken Balls / Nuggets</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Banarasi Laal Mirch Chicken Tikka</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                            <div class="menu-item-desc">Tender chicken chunks marinated in rich red chili pickle paste and grilled to charred perfection.</div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Asian Fried Chicken & Salad</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Fish & Chips</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Fresh Salads</div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Caesar Salad (Veg / Chicken)</span>
+                            <span class="menu-item-price">₹349 / ₹449</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Greek Salad / Waldorf Salad</span>
+                            <span class="menu-item-price">₹349 / ₹449</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Watermelon Feta Salad</span>
+                            <span class="menu-item-price">₹449</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Chicken & Sesame Salad</span>
+                            <span class="menu-item-price">₹449</span>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Soups</div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Lemon Coriander / Sweet Corn Soup</span>
+                            <span class="menu-item-price">₹249 / ₹299</span>
+                        </div>
+                        <div class="menu-item-desc">Available in Veg / Non-Veg options.</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Hot & Sour / Manchow Soup</span>
+                            <span class="menu-item-price">₹249 / ₹299</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Tom Yum / Tom Kha Gai Soup</span>
+                            <span class="menu-item-price">₹299 / ₹349</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Chicken Clear / Chicken Noodle Soup</span>
+                            <span class="menu-item-price">₹349</span>
+                        </div>
+                    </div>
+            `,
+            mains: `
+                    <div class="menu-category-title">Main Course (Veg)</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Dal Fry / Dal Tadka</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Aloo Gobhi / Aloo Matar</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Bhindi Masala / Chole Masala</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Aloo Dum Banarasi</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                            <div class="menu-item-desc">Traditional slow-cooked baby potatoes in a rich spicy local gravy.</div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Malai Kofta / Navratan Korma</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Kadhai Paneer / Palak Paneer</span>
+                                <span class="menu-item-price">₹399</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Paneer Butter / Shahi Paneer</span>
+                                <span class="menu-item-price">₹449</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Main Course (Non-Veg)</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken Korma</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Kadhai Chicken</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken Do Pyaja</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken Kali Mirch</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken Butter Masala</span>
+                                <span class="menu-item-price">₹599</span>
+                            </div>
+                            <div class="menu-item-desc">Tender tandoori chicken simmered in our rich buttery tomato gravy.</div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chilli Chicken Gravy</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Singapuri Chicken</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Thai Curries</div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Green / Red / Yellow Curry</span>
+                            <span class="menu-item-price">₹449 / ₹649</span>
+                        </div>
+                        <div class="menu-item-desc">Choice of Veg (₹449), Chicken (₹649), or Fish (₹649).</div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Coconut & Lemongrass Curry</span>
+                            <span class="menu-item-price">₹449 / ₹649</span>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Rice, Biryani & Noodles</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Steamed Rice / Jeera Rice</span>
+                                <span class="menu-item-price">₹199 / ₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Dal Khichdi</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Veg / Chicken Biryani</span>
+                                <span class="menu-item-price">₹349 / ₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Lemon / Pulao Rice</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Burnt Garlic Fried Rice</span>
+                                <span class="menu-item-price">₹349 / ₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chilli Garlic Fried Rice</span>
+                                <span class="menu-item-price">₹349 / ₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Thai Garlic Fried Rice</span>
+                                <span class="menu-item-price">₹399 / ₹599</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Tom Yum Fried Rice</span>
+                                <span class="menu-item-price">₹449 / ₹649</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Thai Basil Fried Rice</span>
+                                <span class="menu-item-price">₹549 / ₹749</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chilli Garlic Noodles (Veg / Chicken)</span>
+                                <span class="menu-item-price">₹349 / ₹549</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Observatory Breads</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Roti / Naan</span>
+                                <span class="menu-item-price">₹35 / ₹65</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Missi Roti</span>
+                                <span class="menu-item-price">₹65</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Garlic Hari Mirch Naan</span>
+                                <span class="menu-item-price">₹75</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Lachcha Paratha</span>
+                                <span class="menu-item-price">₹75</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Garlic Bread</span>
+                                <span class="menu-item-price">₹125</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Pasta & Pizza</div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Spaghetti / Penne (Veg / Chicken)</span>
+                            <span class="menu-item-price">₹449 / ₹649</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Ravioli with Cream Cheese Sauce</span>
+                            <span class="menu-item-price">₹449</span>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Margherita Pizza</span>
+                                <span class="menu-item-price">₹399</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Farmhouse Veg Pizza</span>
+                                <span class="menu-item-price">₹449</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Mexican / Pesto Veg Pizza</span>
+                                <span class="menu-item-price">₹449</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">BBQ Chicken Pizza</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Mexican Chicken Pizza</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken Sausage Pizza</span>
+                                <span class="menu-item-price">₹549</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Chicken & Mushroom Pizza</span>
+                                <span class="menu-item-price">₹649</span>
+                            </div>
+                        </div>
+                    </div>
+            `,
+            elixirs: `
+                    <div class="menu-category-title">Observer Coffee</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">French Press (600 ml)</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Banarasi French Press (600ml)</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Filter Coffee</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Espresso</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Americano</span>
+                                <span class="menu-item-price">₹399</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Cappuccino / Mocha</span>
+                                <span class="menu-item-price">₹399</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Macchiato / Affogato</span>
+                                <span class="menu-item-price">₹399</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Special Shakes</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Vanilla / Chocolate / Banana</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Banana & Chocolate</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Strawberry / Mango Shake</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Nutella Shake</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Amla & Honey Shake</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Papaya Orange Kiwi Honey</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Cucumber Mint & Apple Shake</span>
+                                <span class="menu-item-price">₹349</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Detox & Wellness</div>
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <span class="menu-item-name">Moon Over Immunity Bowl</span>
+                            <span class="menu-item-price">₹599</span>
+                        </div>
+                        <div class="menu-item-desc">Seasonal fruits, nuts, honey, seeds, and probiotic curd selection.</div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Green Detox / Citrus Cleanse</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Tropical Glow Juice</span>
+                                <span class="menu-item-price">₹249</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Banarasi Wellness Booster</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Berry Antioxidant Juice</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Drinks & Mocktails</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Masala Chai / Sweet Lassi</span>
+                                <span class="menu-item-price">₹149</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Banarasi Thandai / Rose Sharbat</span>
+                                <span class="menu-item-price">₹149</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Lime Soda</span>
+                                <span class="menu-item-price">₹149</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Jasmine / Green Lemon Cooler</span>
+                                <span class="menu-item-price">₹199</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Virgin Mojito / Pina Colada</span>
+                                <span class="menu-item-price">₹199</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Iced Coffee / Hot Chocolate</span>
+                                <span class="menu-item-price">₹199</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Fruit Punch / Mint Lemonade</span>
+                                <span class="menu-item-price">₹199</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Lemon Iced Tea</span>
+                                <span class="menu-item-price">₹199</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-category-title">Celestial Desserts</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Gulab Jamun</span>
+                                <span class="menu-item-price">₹199</span>
+                            </div>
+                        </div>
+                        <div class="menu-item" style="grid-column: 1 / -1;">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Kesariya Kheer</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                            <div class="menu-item-desc">Traditional slow-simmered rice pudding enriched with real saffron, cardamom, and sliced almonds.</div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Mirch Ka Halwa</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Makhana Ka Halwa</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-item-header">
+                                <span class="menu-item-name">Gajar Ka Halwa</span>
+                                <span class="menu-item-price">₹299</span>
+                            </div>
+                        </div>
+                    </div>
+            `
+        };
+
+        function switchMenuTab(tabId) {
+            const contentArea = document.getElementById('menu-content-area');
+            const tabs = document.querySelectorAll('.menu-tab');
+
+            // Fade out
+            contentArea.classList.add('fade-out');
+            contentArea.classList.remove('fade-in');
+
+            // Active Tab Class Update
+            tabs.forEach(tab => {
+                if (tab.getAttribute('onclick').includes(tabId)) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+
+            setTimeout(() => {
+                // Update HTML
+                contentArea.innerHTML = menuData[tabId];
+                // Fade in & reset scroll to top
+                contentArea.scrollTop = 0;
+                contentArea.classList.remove('fade-out');
+                contentArea.classList.add('fade-in');
+            }, 250);
+        }
+
+        // === 1. MAGNETIC CURSOR ===
+        const isTouchPhone = window.matchMedia('(max-width: 600px), (pointer: coarse)').matches;
+        const cursor = document.getElementById('cursor');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        // Hover effect for links
+        if (!isTouchPhone) {
+            const interactiveElements = document.querySelectorAll('.story-block, .reserve-btn-primary, .reserve-btn-secondary, .contact-icon-btn, .menu-tab');
+            interactiveElements.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+            });
+        }
+
+        // === 2. LERP SCROLL PHYSICS ===
+        let targetScroll = 0;
+        let currentScroll = 0;
+
+        window.addEventListener('scroll', () => {
+            targetScroll = window.scrollY;
+        });
+
+        function lerp(start, end, factor) {
+            return start + (end - start) * factor;
+        }
+
+        // === 3. THREE.JS 3D OVAL MATRIX ===
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x02050A, 0.04);
+
+        const camera = new THREE.PerspectiveCamera(isTouchPhone ? 68 : 60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouchPhone ? 1.35 : 2));
+        document.getElementById('webgl-canvas').appendChild(renderer.domElement);
+
+        const ovalGroup = new THREE.Group();
+
+        // The mathematically perfect Icosahedron scaled to an Oval
+        const geo = new THREE.IcosahedronGeometry(7, 2);
+        geo.scale(1, 1.5, 1);
+
+        // Additive blending creates intense, realistic bloom where wires intersect
+        const mat1 = new THREE.MeshBasicMaterial({ color: 0xE8A838, wireframe: true, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending });
+        const mat2 = new THREE.MeshBasicMaterial({ color: 0x274C77, wireframe: true, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending });
+        const mat3 = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, wireframe: true, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending });
+
+        const mesh1 = new THREE.Mesh(geo, mat1);
+        const mesh2 = new THREE.Mesh(geo, mat2);
+        mesh2.scale.set(1.05, 1.05, 1.05);
+        const mesh3 = new THREE.Mesh(geo, mat3);
+        mesh3.scale.set(1.1, 1.1, 1.1);
+
+        ovalGroup.add(mesh1, mesh2, mesh3);
+        scene.add(ovalGroup);
+
+        // Surrounding Stardust Particles
+        const pGeo = new THREE.BufferGeometry();
+        const pCount = isTouchPhone ? 2600 : 8000;
+        const pPos = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount * 3; i++) {
+            pPos[i] = (Math.random() - 0.5) * 60;
+        }
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        const pMat = new THREE.PointsMaterial({ size: 0.03, color: 0xE8A838, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending });
+        const particles = new THREE.Points(pGeo, pMat);
+        scene.add(particles);
+
+        // === 3B. 2D MOON & RIVER CANVAS OVERLAY ===
+        // (Handled by dedicated 2D canvas — see #celestial-canvas below)
+
+        // === 4. UI UPDATE LOGIC ===
+        const title = document.getElementById('main-title');
+        const scrollPrompt = document.getElementById('scroll-prompt');
+        const reserveSec = document.getElementById('reserve-sec');
+        const sections = [
+            document.getElementById('sec-0'),
+            document.getElementById('sec-1'),
+            document.getElementById('sec-2'),
+            document.getElementById('sec-3'),
+            document.getElementById('sec-4'),
+            document.getElementById('sec-5'),
+            document.getElementById('sec-6'),
+            document.getElementById('sec-7')
+        ];
+
+        const slidePoints = [0, ...sections.map((_, index) => 0.08 + (index * 0.11)), 0.94];
+        let activeSlideIndex = 0;
+        let slideLock = false;
+        let touchStartY = 0;
+
+        function getMaxScroll() {
+            return Math.max(1, document.body.scrollHeight - window.innerHeight);
+        }
+
+        function nearestSlideIndex() {
+            const p = window.scrollY / getMaxScroll();
+            return slidePoints.reduce((best, point, index) => {
+                return Math.abs(point - p) < Math.abs(slidePoints[best] - p) ? index : best;
+            }, 0);
+        }
+
+        function canScrollInside(el, deltaY) {
+            const scrollHost = el.closest('.menu-content, .story-section, .reserve-card');
+            if (!scrollHost) return false;
+            const canScroll = scrollHost.scrollHeight > scrollHost.clientHeight + 2;
+            if (!canScroll) return false;
+            if (deltaY > 0) return scrollHost.scrollTop + scrollHost.clientHeight < scrollHost.scrollHeight - 2;
+            return scrollHost.scrollTop > 2;
+        }
+
+        function snapToSlide(index) {
+            const safeIndex = Math.max(0, Math.min(slidePoints.length - 1, index));
+            activeSlideIndex = safeIndex;
+            const top = slidePoints[safeIndex] * getMaxScroll();
+            slideLock = true;
+            targetScroll = top;
+            window.scrollTo({ top, behavior: 'auto' });
+            window.setTimeout(() => {
+                targetScroll = top;
+                slideLock = false;
+            }, 920);
+        }
+
+        window.scrollToMenu = function() {
+            snapToSlide(8);
+        };
+
+        window.addEventListener('wheel', (event) => {
+            if (canScrollInside(event.target, event.deltaY)) return;
+            event.preventDefault();
+            if (slideLock || Math.abs(event.deltaY) < 18) return;
+            const direction = event.deltaY > 0 ? 1 : -1;
+            snapToSlide(nearestSlideIndex() + direction);
+        }, { passive: false });
+
+        window.addEventListener('touchstart', (event) => {
+            touchStartY = event.touches[0].clientY;
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (event) => {
+            const deltaY = touchStartY - event.touches[0].clientY;
+            if (canScrollInside(event.target, deltaY)) return;
+            if (Math.abs(deltaY) > 10) event.preventDefault();
+        }, { passive: false });
+
+        window.addEventListener('touchend', (event) => {
+            const endY = event.changedTouches[0].clientY;
+            const deltaY = touchStartY - endY;
+            if (slideLock || Math.abs(deltaY) < 42) return;
+            snapToSlide(nearestSlideIndex() + (deltaY > 0 ? 1 : -1));
+        }, { passive: true });
+
+        window.addEventListener('keydown', (event) => {
+            const nextKeys = ['ArrowDown', 'PageDown', ' ', 'Spacebar'];
+            const prevKeys = ['ArrowUp', 'PageUp'];
+            if (![...nextKeys, ...prevKeys].includes(event.key)) return;
+            event.preventDefault();
+            snapToSlide(nearestSlideIndex() + (nextKeys.includes(event.key) ? 1 : -1));
+        });
+
+        function updateHTML(p) {
+            // Title Fly Away
+            const titleOp = 1 - (p * 14);
+            title.style.opacity = Math.max(0, titleOp);
+            title.style.transform = `translate(-50%, ${-50 - (p * 150)}%) scale(${1 + p})`;
+
+            // Floating Brand Header fade-in logic
+            const brandHeader = document.querySelector('.brand-header');
+            if (brandHeader) {
+                if (p > 0.05) {
+                    brandHeader.style.opacity = 0.9;
+                    brandHeader.style.pointerEvents = 'auto';
+                    brandHeader.style.transform = 'translateY(0)';
+                } else {
+                    brandHeader.style.opacity = 0;
+                    brandHeader.style.pointerEvents = 'none';
+                    brandHeader.style.transform = 'translateY(-10px)';
+                }
+            }
+
+            // Scroll Prompt Fade
+            scrollPrompt.style.opacity = p > 0.02 ? 0 : 1;
+
+            // Kashi SVG Skyline descent & fade transition
+            const svgContainer = document.querySelector('.kashi-svg-container');
+            if (svgContainer) {
+                const svgOp = 1 - (p * 2.5); // Fades out completely by p = 0.40
+                svgContainer.style.opacity = Math.max(0, svgOp);
+                svgContainer.style.transform = `translateY(${p * 260}px)`; // Gently descends downwards
+            }
+
+            // Reveal Menu Sections inside the 3D Tunnel
+            const mobileView = window.innerWidth < 600;
+            const threshold = mobileView ? 0.066 : 0.074;
+            const targets = sections.map((_, index) => 0.08 + (index * 0.11));
+            let nearestIndex = 0;
+            let nearestDistance = Infinity;
+            targets.forEach((targetP, index) => {
+                const distance = Math.abs(p - targetP);
+                if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    nearestIndex = index;
+                }
+            });
+
+            sections.forEach((sec, index) => {
+                const targetP = targets[index]; // Spaced evenly along the scroll journey (0.08 to 0.85)
+                const dist = p - targetP;
+
+                // Keep only the nearest story panel visible so text never stacks.
+                if (p < 0.865 && index === nearestIndex && Math.abs(dist) < threshold) {
+                    const secOp = 1 - (Math.abs(dist) / threshold);
+                    sec.style.opacity = secOp;
+                    sec.style.zIndex = 20 + Math.round(secOp * 10);
+                    sec.classList.toggle('is-active', secOp > 0.82);
+
+                    // Fixed page-card transition: the panel stays composed while it fades in.
+                    const scale = 0.975 + (secOp * 0.025);
+                    sec.style.transform = `translateY(0) scale(${scale})`;
+                    sec.style.pointerEvents = secOp > 0.35 ? 'auto' : 'none';
+                } else {
+                    sec.style.opacity = 0;
+                    sec.style.zIndex = 4;
+                    sec.classList.remove('is-active');
+                    sec.style.pointerEvents = 'none';
+                }
+            });
+
+            // Reveal Final Reservation Oval
+            if (p > 0.87) {
+                const resOp = Math.max(0, Math.min(1, (p - 0.87) / 0.055));
+                reserveSec.style.opacity = 1;
+                reserveSec.style.pointerEvents = 'auto';
+                reserveSec.style.transform = `translate(-50%, -50%) scale(${0.975 + (Math.min(1, resOp) * 0.025)})`;
+                reserveSec.classList.toggle('is-active', resOp > 0.82);
+            } else {
+                reserveSec.style.opacity = 0;
+                reserveSec.style.pointerEvents = 'none';
+                reserveSec.classList.remove('is-active');
+            }
+        }
+
+        // === 5. RENDER LOOP ===
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            // LERP cursor
+            if (!isTouchPhone) {
+                cursorX = lerp(cursorX, mouseX, 0.15);
+                cursorY = lerp(cursorY, mouseY, 0.15);
+                cursor.style.left = cursorX + 'px';
+                cursor.style.top = cursorY + 'px';
+            }
+
+            // Normalize mouse for 3D parallax
+            const normX = (mouseX / window.innerWidth) - 0.5;
+            const normY = (mouseY / window.innerHeight) - 0.5;
+
+            // Calculate Scroll Percentage
+            currentScroll = lerp(currentScroll, targetScroll, isTouchPhone ? 0.13 : 0.11);
+            const maxScroll = Math.max(1, document.body.scrollHeight - window.innerHeight);
+            const scrollP = currentScroll / maxScroll;
+
+            // Fade in 3D luxury elements as we transition from Kashi (scrollP > 0.15)
+            const luxOp = Math.max(0, Math.min(1, (scrollP - 0.15) / 0.35)); // Fades in between 0.15 and 0.50
+            mat1.opacity = luxOp * 0.15;
+            mat2.opacity = luxOp * 0.20;
+            mat3.opacity = luxOp * 0.05;
+            pMat.opacity = luxOp * 0.50;
+
+            // Camera Fly-Through Physics! 
+            // Start far away (z=25), fly THROUGH the oval (z=0), end past it (z=-15)
+            camera.position.z = 25 - (scrollP * 40);
+
+            // Mouse parallax effect on camera
+            camera.position.x = lerp(camera.position.x, normX * (isTouchPhone ? 3.5 : 8), 0.05);
+            camera.position.y = lerp(camera.position.y, -normY * (isTouchPhone ? 3.5 : 8), 0.05);
+
+            // Dynamic Oval Rotation
+            mesh1.rotation.y = time * 0.1 + scrollP * 3;
+            mesh1.rotation.x = time * 0.05;
+
+            mesh2.rotation.y = time * -0.08 - scrollP * 2;
+            mesh2.rotation.z = time * 0.05;
+
+            mesh3.rotation.y = time * 0.12 + scrollP * 4;
+            mesh3.rotation.x = time * -0.06 + scrollP * 1;
+
+            // Dynamic Scale Pulse at the end
+            if (scrollP > 0.9) {
+                const pulse = Math.sin(time * 3) * 0.05;
+                mesh1.scale.lerp(new THREE.Vector3(1.5 + pulse, 2.2 + pulse, 1.5 + pulse), 0.05);
+                mesh2.scale.lerp(new THREE.Vector3(1.6 - pulse, 2.3 - pulse, 1.6 - pulse), 0.05);
+            } else {
+                mesh1.scale.lerp(new THREE.Vector3(1, 1.5, 1), 0.05);
+                mesh2.scale.lerp(new THREE.Vector3(1.05, 1.55, 1.05), 0.05);
+            }
+
+            // Particles rotation
+            particles.rotation.y = time * 0.02 + scrollP;
+            particles.rotation.x = normY * 0.5;
+
+            // Map HTML
+            updateHTML(scrollP);
+
+            renderer.render(scene, camera);
+        }
+
+        // Handle Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouchPhone ? 1.35 : 2));
+        });
+
+        // Start
+        animate();
+    </script>
+
+    <!-- CELESTIAL CANVAS: Kashi Ghats → Zoom to Moon -->
+    <canvas id="celestial-canvas"></canvas>
+    <style>
+        #celestial-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: auto;
+        }
+    </style>
+    <script>
+        (function () {
+            const cv = document.getElementById('celestial-canvas');
+            const cx = cv.getContext('2d');
+            let W, H, DPR;
+            let pathCache = null, pathValid = false, lastPW = 0;
+            let rawP = 0, smP = 0;
+            let mX, mY, smX, smY;
+            let ripples = [];
+
+            function resize() {
+                DPR = Math.min(window.devicePixelRatio || 1, 2);
+                W = window.innerWidth; H = window.innerHeight;
+                cv.width = W * DPR; cv.height = H * DPR;
+                cv.style.width = W + 'px'; cv.style.height = H + 'px';
+                cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+                mX = W / 2; mY = H / 2; smX = W / 2; smY = H / 2;
+                pathValid = false;
+            }
+            resize();
+            window.addEventListener('resize', resize, { passive: true });
+            window.addEventListener('scroll', () => {
+                const max = Math.max(1, document.body.scrollHeight - window.innerHeight);
+                rawP = window.scrollY / max;
+            }, { passive: true });
+            window.addEventListener('mousemove', e => { mX = e.clientX; mY = e.clientY; });
+            window.addEventListener('touchmove', e => { mX = e.touches[0].clientX; mY = e.touches[0].clientY; }, { passive: true });
+            function spawnR(x, y) { ripples.push({ x, y, t: performance.now() }); if (ripples.length > 4) ripples.shift(); }
+            cv.addEventListener('click', e => spawnR(e.clientX, e.clientY));
+            cv.addEventListener('touchend', e => { e.preventDefault(); spawnR(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }, { passive: false });
+
+            const rng = s => { const x = Math.sin(s) * 43758.5453; return x - Math.floor(x); };
+            const ease = t => t < .5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+            const eOut = t => 1 - (1 - t) ** 3;
+            const mob = () => W < 600;
+
+            // Fixed data
+            const craters = Array.from({ length: 22 }, (_, i) => ({ ax: rng(i * 7.1) * 1.8 - .9, ay: rng(i * 13.3) * 1.8 - .9, r: rng(i * 5.7) * .13 + .04, d: rng(i * 3.9) * .5 + .3 }));
+            const stars = Array.from({ length: 160 }, (_, i) => ({ x: rng(i * 11.3), y: rng(i * 7.7) * .7, r: rng(i * 3.1) * 1.6 + .3, a: rng(i * 5.9) * .7 + .3, sp: 1.5 + rng(i * 2.3) * 3, ph: rng(i * 4.7) * Math.PI * 2 }));
+            
+            // ── DYNAMIC COSMIC SHOOTING STARS ENGINE ──────────────────────────
+            let shootingStars = [];
+            function spawnShootingStar() {
+                const angle = Math.PI / 6 + Math.random() * (Math.PI / 12); // Elegant 30-45 degree diagonal trajectory
+                shootingStars.push({
+                    x: Math.random() * W * 1.2,
+                    y: -20,
+                    dx: -Math.cos(angle) * (14 + Math.random() * 14),
+                    dy: Math.sin(angle) * (14 + Math.random() * 14),
+                    alpha: 1.0,
+                    decay: 0.012 + Math.random() * 0.015,
+                    thickness: 1 + Math.random() * 1.8
+                });
+            }
+            // ── CELESTIAL BACKDROP & REALISTIC MOON ENGINE ──────────────────────────
+
+            function buildMoonPath(pW, rT, rH) {
+                const pc = document.createElement('canvas');
+                pc.width = W * DPR; pc.height = H * DPR;
+                const p2 = pc.getContext('2d'); p2.setTransform(DPR, 0, 0, DPR, 0, 0);
+                const px1 = W / 2 - pW, px2 = W / 2 + pW;
+                const pg = p2.createLinearGradient(0, rT, 0, rT + rH);
+                pg.addColorStop(0, 'rgba(255,240,160,.85)');
+                pg.addColorStop(.3, 'rgba(232,168,56,.5)');
+                pg.addColorStop(.7, 'rgba(180,120,30,.18)');
+                pg.addColorStop(1, 'rgba(0,0,0,0)');
+                p2.fillStyle = pg; p2.fillRect(px1, rT, pW * 2, rH);
+                p2.globalCompositeOperation = 'destination-in';
+                const mg = p2.createLinearGradient(px1, 0, px2, 0);
+                mg.addColorStop(0, 'rgba(0,0,0,0)');
+                mg.addColorStop(.18, 'rgba(0,0,0,1)');
+                mg.addColorStop(.82, 'rgba(0,0,0,1)');
+                mg.addColorStop(1, 'rgba(0,0,0,0)');
+                p2.fillStyle = mg; p2.fillRect(px1, rT, pW * 2, rH);
+                pathCache = pc; pathValid = true; lastPW = pW;
+            }
+
+            function drawScene(p) {
+                cx.clearRect(0, 0, W, H);
+                const ep = ease(p);
+                const t = performance.now() * 0.001;
+
+                const moonP = ep;
+
+                const moonStartX = W * .62, moonStartY = H * .16;
+                const moonSmR = mob() ? 36 : 44;
+                const moonMaxR = Math.min(W, H) * (mob() ? .40 : .46);
+                const moonR = moonSmR + moonP * (moonMaxR - moonSmR);
+
+                smX += (mX - smX) * .04; smY += (mY - smY) * .04;
+                const pStr = mob() ? 12 : 26;
+                const px2off = (smX / W - .5) * pStr * moonP;
+                const py2off = (smY / H - .5) * pStr * moonP;
+                const moonX = moonStartX + (W * .5 - moonStartX) * moonP + px2off;
+                const moonY = moonStartY + (H * .52 - moonStartY) * moonP + py2off;
+                const pulse = Math.sin(t * 1.4) * .5 + .5;
+
+                // ── 1. Always Draw Celestial Sky Backdrop ──
+                const sky = cx.createLinearGradient(0, 0, 0, H);
+                sky.addColorStop(0, '#000308');
+                sky.addColorStop(0.45, '#01060F');
+                sky.addColorStop(0.72, '#050D1A');
+                sky.addColorStop(1, '#0A1828');
+                cx.fillStyle = sky; cx.fillRect(0, 0, W, H);
+
+                // ── 2. Twinkling Stars (Drawn constantly in background) ──
+                stars.forEach(s => {
+                    const tw = Math.sin(t * s.sp + s.ph) * .38 + .62;
+                    cx.fillStyle = `rgba(255,252,240,${s.a * tw})`;
+                    cx.beginPath(); cx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); cx.fill();
+                });
+
+                // ── 2B. Dynamic Tapered Shooting Stars ──
+                if (Math.random() < 0.015 && shootingStars.length < 5 && p < 0.25) { // Spawn when looking at Kashi skyline area
+                    spawnShootingStar();
+                }
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const ss = shootingStars[i];
+                    ss.x += ss.dx;
+                    ss.y += ss.dy;
+                    ss.alpha -= ss.decay;
+                    if (ss.alpha <= 0 || ss.x < -100 || ss.y > H + 100) {
+                        shootingStars.splice(i, 1);
+                        continue;
+                    }
+                    // Create beautiful gold-white speed trails
+                    const grad = cx.createLinearGradient(ss.x, ss.y, ss.x - ss.dx * 3.5, ss.y - ss.dy * 3.5);
+                    grad.addColorStop(0, `rgba(255, 246, 210, ${ss.alpha})`);
+                    grad.addColorStop(0.25, `rgba(232, 168, 56, ${ss.alpha * 0.65})`);
+                    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    cx.strokeStyle = grad;
+                    cx.lineWidth = ss.thickness;
+                    cx.lineCap = 'round';
+                    cx.beginPath();
+                    cx.moveTo(ss.x, ss.y);
+                    cx.lineTo(ss.x - ss.dx * 3.5, ss.y - ss.dy * 3.5);
+                    cx.stroke();
+                }
+
+                // ── 3. Atmospheric Outer Lunar Glow ──
+                const dg = cx.createRadialGradient(moonX, moonY, moonR * .4, moonX, moonY, moonR * 4.5);
+                dg.addColorStop(0, `rgba(232,168,56,${.04 + pulse * .05})`);
+                dg.addColorStop(.5, `rgba(200,140,30,${.02 + pulse * .02})`);
+                dg.addColorStop(1, 'rgba(0,0,0,0)');
+                cx.fillStyle = dg; cx.beginPath(); cx.arc(moonX, moonY, moonR * 4.5, 0, Math.PI * 2); cx.fill();
+
+                // Main breathing lunar corona
+                const glowR = moonR * (2.0 + pulse * .55);
+                const glowA = .12 + moonP * .22 + pulse * .10;
+                const ag = cx.createRadialGradient(moonX, moonY, moonR * .8, moonX, moonY, glowR);
+                ag.addColorStop(0, `rgba(255,243,190,${glowA})`);
+                ag.addColorStop(.4, `rgba(232,168,56,${glowA * .4})`);
+                ag.addColorStop(1, 'rgba(0,0,0,0)');
+                cx.fillStyle = ag; cx.beginPath(); cx.arc(moonX, moonY, glowR, 0, Math.PI * 2); cx.fill();
+
+                // Orbiting sparkling stars constellations (fades in as moon zooms)
+                const sCount = Math.floor(moonP * 22);
+                if (sCount > 0) {
+                    cx.save(); cx.globalAlpha = Math.min(1, moonP * 2.5) * (0.55 + pulse * .3);
+                    for (let s = 0; s < sCount; s++) {
+                        const ang = (s / sCount) * Math.PI * 2 + t * (.18 + rng(s * 3.7) * .12);
+                        const orb = moonR * (1.55 + pulse * .12) * (0.85 + rng(s * 5.1) * .4);
+                        const sx = moonX + Math.cos(ang) * orb, sy = moonY + Math.sin(ang) * orb * .55;
+                        const sr = 1 + rng(s * 7.3) * 2.4;
+                        const tw = Math.sin(t * (2 + rng(s * 4.1) * 3) + s) * .5 + .5;
+                        const sg = cx.createRadialGradient(sx, sy, 0, sx, sy, sr * 2.5);
+                        sg.addColorStop(0, `rgba(255,252,220,${(.4 + rng(s * 2.9) * .5) * (0.6 + tw * .4)})`);
+                        sg.addColorStop(1, 'rgba(0,0,0,0)');
+                        cx.fillStyle = sg; cx.beginPath(); cx.arc(sx, sy, sr * 2.5, 0, Math.PI * 2); cx.fill();
+                    }
+                    cx.restore();
+                }
+
+                // ── 4. Photorealistic Moon Body (Slow Rotation) ──
+                cx.save();
+                cx.translate(moonX, moonY); cx.rotate(t * .018); cx.translate(-moonX, -moonY);
+                const mb = cx.createRadialGradient(moonX - moonR * .28, moonY - moonR * .22, moonR * .05, moonX, moonY, moonR);
+                mb.addColorStop(0, '#FFFEF0');
+                mb.addColorStop(.30, '#F5E8C0');
+                mb.addColorStop(.62, '#D4C080');
+                mb.addColorStop(.85, '#A08840');
+                mb.addColorStop(1, '#6B5520');
+                cx.fillStyle = mb; cx.beginPath(); cx.arc(moonX, moonY, moonR, 0, Math.PI * 2); cx.fill();
+
+                // Darker Maria patches (lava plains)
+                cx.save(); cx.beginPath(); cx.arc(moonX, moonY, moonR * .98, 0, Math.PI * 2); cx.clip();
+                [
+                    { ox: -.25, oy: -.10, rx: .42, ry: .28 },
+                    { ox: .18, oy: .22, rx: .30, ry: .20 },
+                    { ox: -.40, oy: .30, rx: .22, ry: .18 },
+                    { ox: .30, oy: -.35, rx: .20, ry: .14 }
+                ].forEach(m => {
+                    const c2x = moonX + m.ox * moonR, c2y = moonY + m.oy * moonR;
+                    const mar = cx.createRadialGradient(c2x, c2y, 0, c2x, c2y, moonR * Math.max(m.rx, m.ry));
+                    mar.addColorStop(0, 'rgba(80,65,30,.60)');
+                    mar.addColorStop(.6, 'rgba(60,50,20,.25)');
+                    mar.addColorStop(1, 'rgba(0,0,0,0)');
+                    cx.fillStyle = mar; cx.save(); cx.translate(c2x, c2y); cx.scale(m.rx, m.ry);
+                    cx.beginPath(); cx.arc(0, 0, moonR, 0, Math.PI * 2); cx.fill(); cx.restore();
+                });
+                cx.restore();
+
+                // Impact craters with realistic rim shadowing
+                cx.save(); cx.beginPath(); cx.arc(moonX, moonY, moonR * .97, 0, Math.PI * 2); cx.clip();
+                craters.forEach(c => {
+                    const c2x = moonX + c.ax * moonR * .78, c2y = moonY + c.ay * moonR * .78, cr = c.r * moonR;
+                    const cg2 = cx.createRadialGradient(c2x, c2y, 0, c2x, c2y, cr);
+                    cg2.addColorStop(0, `rgba(40,30,10,${c.d * .65})`);
+                    cg2.addColorStop(.7, `rgba(20,15,5,${c.d * .30})`);
+                    cg2.addColorStop(1, 'rgba(0,0,0,0)');
+                    cx.fillStyle = cg2; cx.beginPath(); cx.arc(c2x, c2y, cr, 0, Math.PI * 2); cx.fill();
+                    cx.strokeStyle = `rgba(255,248,200,${.36 * c.d})`; cx.lineWidth = Math.max(.5, cr * .19);
+                    cx.beginPath(); cx.arc(c2x - cr * .15, c2y - cr * .15, cr, 0, Math.PI * 2); cx.stroke();
+                });
+                cx.restore();
+                cx.restore(); // end rotation
+
+                // Dynamic Lunar Terminator shadow overlay (crescent effect)
+                cx.save(); cx.beginPath(); cx.arc(moonX, moonY, moonR, 0, Math.PI * 2); cx.clip();
+                const term = cx.createLinearGradient(moonX - moonR, moonY, moonX + moonR, moonY);
+                term.addColorStop(0, 'rgba(0,0,0,0)');
+                term.addColorStop(.72, 'rgba(0,0,0,0)');
+                term.addColorStop(.88, 'rgba(10,5,0,.26)');
+                term.addColorStop(1, 'rgba(10,5,0,.52)');
+                cx.fillStyle = term; cx.fillRect(moonX - moonR, moonY - moonR, moonR * 2, moonR * 2); cx.restore();
+
+                // Atmospheric Limb highlight glow
+                cx.save(); cx.beginPath(); cx.arc(moonX, moonY, moonR, 0, Math.PI * 2); cx.clip();
+                const lim = cx.createRadialGradient(moonX - moonR * .5, moonY - moonR * .4, 0, moonX, moonY, moonR);
+                lim.addColorStop(0, 'rgba(255,255,240,.22)');
+                lim.addColorStop(.5, 'rgba(255,255,220,.06)');
+                lim.addColorStop(1, 'rgba(255,255,200,0)');
+                cx.fillStyle = lim; cx.fillRect(moonX - moonR, moonY - moonR, moonR * 2, moonR * 2); cx.restore();
+
+                // Click / touch golden ripple bursts
+                const now = performance.now();
+                ripples = ripples.filter(r => now - r.t < 1800);
+                ripples.forEach(r => {
+                    const age = (now - r.t) / 1800, ea = 1 - (1 - age) ** 3;
+                    const rC = ea * moonR * (1.5 + age * 2.5), al = (1 - age) * .75;
+                    cx.save(); cx.globalAlpha = al;
+                    cx.strokeStyle = `rgba(255,243,160,${al})`; cx.lineWidth = 2.5 * (1 - age);
+                    cx.beginPath(); cx.arc(moonX, moonY, rC, 0, Math.PI * 2); cx.stroke();
+                    cx.strokeStyle = `rgba(232,168,56,${al * .6})`; cx.lineWidth = 1.5 * (1 - age);
+                    cx.beginPath(); cx.arc(moonX, moonY, rC * .55, 0, Math.PI * 2); cx.stroke();
+                    cx.restore();
+                });
+
+                // ── 5. GANGA RIVER REFLECTIONS (Revealed at deep scroll end, p > 0.72) ──
+                const rOp = Math.max(0, Math.min(1, (p - .72) / .20));
+                if (rOp <= 0) return;
+
+                const riverH2 = H * (.20 + p * .06);
+                const riverTop = H - riverH2;
+                const wg = cx.createLinearGradient(0, riverTop, 0, H);
+                wg.addColorStop(0, 'rgba(4,14,35,0)');
+                wg.addColorStop(.15, `rgba(6,18,45,${rOp * .50})`);
+                wg.addColorStop(.6, `rgba(5,14,36,${rOp * .75})`);
+                wg.addColorStop(1, `rgba(3,9,24,${rOp * .85})`);
+                cx.fillStyle = wg; cx.fillRect(0, riverTop, W, riverH2);
+
+                // Shimmering horizon gold line
+                cx.save(); cx.globalAlpha = rOp * .80;
+                const hg = cx.createLinearGradient(0, 0, W, 0);
+                hg.addColorStop(0, 'rgba(232,168,56,0)');
+                hg.addColorStop(.5, 'rgba(255,243,190,.60)');
+                hg.addColorStop(1, 'rgba(232,168,56,0)');
+                cx.fillStyle = hg; cx.fillRect(0, riverTop - 1, W, 2.5); cx.restore();
+
+                // Offscreen-cached moonpath reflection on Ganga
+                const pW = W * (.07 + p * .10);
+                if (!pathValid || Math.abs(pW - lastPW) > 2) buildMoonPath(pW, riverTop, riverH2);
+                cx.save(); cx.globalAlpha = rOp * (.82 + ep * .18);
+                cx.drawImage(pathCache, 0, 0, W * DPR, H * DPR, 0, 0, W, H); cx.restore();
+
+                // Multi-frequency wave ripples
+                const ROWS = mob() ? 9 : 13, COLS = mob() ? 42 : 62;
+                cx.save(); cx.globalAlpha = rOp * .50;
+                for (let row = 0; row < ROWS; row++) {
+                    const rf = row / ROWS, ry2 = riverTop + riverH2 * (rf ** 1.35);
+                    cx.strokeStyle = `rgba(140,195,255,${.04 + rf * .20})`; cx.lineWidth = .4 + rf * .9;
+                    cx.beginPath();
+                    for (let col = 0; col <= COLS; col++) {
+                        const x = (col / COLS) * W;
+                        const dy = Math.sin(x * (.017 - rf * .007) + t * (.85 + rf * .55) + row * .9) * (.7 + rf * 3.2) + Math.cos(x * (.017 - rf * .007) * 1.8 - t * (.85 + rf * .55) * .5 + row) * (.7 + rf * 3.2) * .32;
+                        col === 0 ? cx.moveTo(x, ry2 + dy) : cx.lineTo(x, ry2 + dy);
+                    }
+                    cx.stroke();
+                }
+                cx.restore();
+
+                // High-fidelity sparkling glints
+                const gN = Math.floor((mob() ? 8 : 13) + p * 20);
+                cx.save(); cx.globalAlpha = rOp * (.45 + ep * .40);
+                for (let g = 0; g < gN; g++) {
+                    const t3 = Math.floor(t * 2.2);
+                    const gx = W / 2 + (rng(g * 9.3 + t3) - .5) * pW * 1.7, gy2 = riverTop + riverH2 * (.06 + rng(g * 6.1) * .90);
+                    const gr = (.7 + rng(g * 4.2) * 2) * (mob() ? .75 : 1), ga = .4 + rng(g * 7.1) * .6;
+                    const gg2 = cx.createRadialGradient(gx, gy2, 0, gx, gy2, gr * 4);
+                    gg2.addColorStop(0, `rgba(255,252,210,${ga})`);
+                    gg2.addColorStop(.3, `rgba(232,168,56,${ga * .55})`);
+                    gg2.addColorStop(1, 'rgba(0,0,0,0)');
+                    cx.fillStyle = gg2; cx.beginPath(); cx.arc(gx, gy2, gr * 4, 0, Math.PI * 2); cx.fill();
+                }
+                cx.restore();
+            }
+
+            function loop() {
+                const lf = mob() ? .07 : .055;
+                smP += (rawP - smP) * lf;
+                drawScene(smP);
+                requestAnimationFrame(loop);
+            }
+            loop();
+        })();
+    </script>
+</body>
+
+</html>
